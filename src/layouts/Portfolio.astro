@@ -3,7 +3,6 @@ import '../styles/zine.css'
 import Name from '../components/zine/Name.astro'
 import Scatter from '../components/zine/Scatter.astro'
 import Street from '../components/zine/Street.astro'
-import Doodle from '../components/zine/Doodle.astro'
 import Edit from '../components/zine/Edit.astro'
 import { moments } from '../data/day'
 import { demos, projects, contact } from '../data/freelance'
@@ -126,7 +125,7 @@ const external = { target: '_blank', rel: 'noopener' }
               <img width="644" height="612" src="/stickers/kai-halftone.webp" alt="" draggable="false" decoding="async"/>
             </div>
           </div>
-          <span class="comic plate"><b>{t("مصر   طنطا","EGYPT   TANTA")}</b>{t('ده أنا، خيري من طنطا',"That's me. Khairy, from Tanta.")}</span>
+          {!ar && <span class="comic plate"><b>EGYPT   TANTA</b>That's me. Khairy, from Tanta.</span>}
         </div>
         <Name ar={ar} />
         <label class="tag slap">{ask}
@@ -315,22 +314,25 @@ const external = { target: '_blank', rel: 'noopener' }
       <a href={contact.linkedin} {...external}>LinkedIn</a>
     </div>
   </footer>
-  <div class="toybox" role="group" aria-label={t('أدوات الصفحة','Wall toys')}>
-    <button hidden id="shake" type="button" aria-label={t('رجّ الستيكرز','Shake the stickers')}>
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <rect x="6" y="6" width="12" height="12" rx="2" transform="rotate(-10 12 12)"/>
-        <path d="M3 8.5Q1.5 12 3 15.5M21 8.5Q22.5 12 21 15.5"/>
-      </svg>
-      <span>{t('رجّ الستيكرز','Shake the stickers')}</span>
-    </button>
-    <button hidden id="draw" type="button" aria-pressed="false" aria-controls="doodle-bar" aria-label={t('ارسم على الصفحة','Draw on the wall')}>
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M16.5 3.5l4 4L8 20H4v-4L16.5 3.5Z"/>
-        <path d="M13.5 6.5l4 4"/>
-      </svg>
-      <span>{t('ارسم على الصفحة','Draw on the wall')}</span>
-    </button>
-  </div>
+  <template id="ink-stamps">
+    <svg data-mark="paw" viewBox="-20 -20 40 40">
+      <path fill="#141414" d="M-11 10Q0 -10 11 10Q16 20 0 16Q-16 20 -11 10M-18 -3a4 5 0 1 0 8 0a4 5 0 1 0-8 0M-9 -11a4 6 0 1 0 8 0a4 6 0 1 0-8 0M1 -11a4 6 0 1 0 8 0a4 6 0 1 0-8 0M10 -3a4 5 0 1 0 8 0a4 5 0 1 0-8 0"/>
+    </svg>
+    <svg data-mark="coffee" viewBox="-20 -20 40 40">
+      <path fill="none" stroke="rgba(110,70,40,.35)" stroke-width="1.8" d="M-17 -5A18 17 0 1 1 -6 16M-9 15Q-17 11 -18 1M-15 6Q-10 18 4 16M15 -9L16 -7"/>
+      <path fill="rgba(110,70,40,.35)" d="M-18 -9h2v2h-2ZM-15 13h1v1h-1ZM12 14h2v1h-2Z"/>
+    </svg>
+    <svg data-mark="tread" viewBox="-20 -20 40 40">
+      <path fill="#141414" d="M-20 -8h5l4 7h-5Zm7 0h5l4 7h-5Zm7 0h5l4 7h-5Zm7 0h5l4 7H5Zm7 0h5l4 7h-5ZM-20 8h5l4 -7h-5Zm7 0h5l4 -7h-5Zm7 0h5l4 -7h-5Zm7 0h5l4 -7H5Zm7 0h5l4 -7h-5Z"/>
+    </svg>
+    <svg data-mark="eye" viewBox="-20 -20 40 40">
+      <path fill="#4cc26a" stroke="#141414" stroke-width="2" d="M-18 -10Q0 -12 18 4Q-10 20 -18 -10Z"/>
+      <path fill="#141414" d="M-1 -7Q-6 0 0 10Q5 1 -1 -7"/>
+    </svg>
+    <svg data-mark="web" viewBox="-20 -20 40 40">
+      <path fill="none" stroke="#141414" d="M-20 0H20M-10 -17L10 17M-10 17L10 -17M-14 0Q-7 -4 -7 -12Q0 -8 7 -12Q7 -4 14 0Q7 4 7 12Q0 8 -7 12Q-7 4 -14 0Z"/>
+    </svg>
+  </template>
   <dialog id="viewer" aria-labelledby="demo-name">
     <form method="dialog"><button aria-label={t('اقفل','Close')}>×</button></form>
     <div></div>
@@ -492,6 +494,5 @@ const external = { target: '_blank', rel: 'noopener' }
     })
   </script>
   <Street />
-  <Doodle ar={ar} />
 </body>
 </html>

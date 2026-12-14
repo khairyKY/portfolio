@@ -8,12 +8,14 @@ import { grab } from '../../scripts/peel.js'
   const groups = [...document.querySelectorAll('.scatter')]
   const pool = [...document.querySelector('#pin-pool').content.children]
   const byName = new Map(pool.map(p => [p.dataset.name, p]))
-  const shake = document.querySelector('#shake')
-  const random = n => Math.round((Math.random()*2-1)*n)
+  // ponytail: seeded rand so every visitor gets the same default sticker layout; drags still persist per tab
+  let seed
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
+  const random = n => Math.round((rand()*2-1)*n)
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
   const mix = items => {
     const bag = [...items], result = []
-    while (bag.length) result.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0])
+    while (bag.length) result.push(bag.splice(Math.floor(rand()*bag.length),1)[0])
     return result
   }
 
@@ -545,6 +547,7 @@ import { grab } from '../../scripts/peel.js'
 
   let cancelDrag, currentGrab, dragging = false, quietUntil = 0
   function shuffle() {
+    seed = 20261214
     cancelDrag?.()
     currentGrab?.cancel()
     for (const p of [photo, ...pool]) {
@@ -564,11 +567,6 @@ import { grab } from '../../scripts/peel.js'
     }
   }
 
-  shake.hidden = false
-  shake.onclick = () => {
-    for (const p of [...pool, photo]) remember(p, null)
-    shuffle()
-  }
   shuffle()
   phone.addEventListener('change', shuffle)
   window.addEventListener('resize', scheduleLayout)
