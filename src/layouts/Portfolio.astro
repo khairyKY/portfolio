@@ -24,16 +24,15 @@ const examples = demos.map(d => ({
 const active = examples.find(d => d.category === category) ?? examples[0]
 const ordered = category ? [active, ...examples.filter(d => d !== active)] : examples
 const owner = t('خيري شاهين', 'Khairy Shaheen')
-const question = t('موقع شبه محلّك،', 'A website that looks like your shop,')
-const answer = t('مش شكل جاهز.', 'not a template.')
-const intro = t('أنا خيري شاهين من طنطا، بصمّم مواقع تخلّي زباينك يطلبوا ويحجزوا حتى بعد ما تقفل.',
-  "I'm Khairy Shaheen from Tanta. I design websites that take orders and bookings even after you close.")
+const headline = t('موقع متفصّل على مقاس محلّك', 'A website cut to fit your shop')
+const intro = t('أنا خيري شاهين من طنطا. بعمل مواقع للمحلات، الزبون يشوف شغلك ويطلب أو يحجز منك على واتساب.',
+  "I'm Khairy Shaheen from Tanta. I make websites for shops: your customers see what you sell, then order or book on WhatsApp.")
 const titles: Record<string,string> = {
   cafe: 'موقع للكافيه بتاعك', sweets: 'موقع لمحل الحلويات بتاعك', restaurant: 'موقع لمطعمك',
   gym: 'موقع للجيم بتاعك', store: 'موقع لمحلّك', venue: 'موقع لقاعة الأفراح بتاعتك', b2b: 'موقع لشركتك',
 }
-const title = (category ? t(titles[category], active.type + ' website design') : question + ' ' + answer) + ' | ' + owner
-const description = answer + ' ' + (category ? active.line + ' ' : '') + intro
+const title = (category ? t(titles[category], active.type + ' website design') : headline) + ' | ' + owner
+const description = (category ? active.line + ' ' : '') + intro
 const chatLabel = t('ابعتلي على واتساب', 'Send it to me on WhatsApp')
 const ask = t('واسم محلّك إيه؟', "And your shop's name?")
 const demoLabel = t('نموذج للعرض', 'Demo')
@@ -91,7 +90,13 @@ const external = { target: '_blank', rel: 'noopener' }
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={absolute(path(ar, category))} />
-  <meta property="og:image" content={absolute(active.og)} />
+  <meta property="og:site_name" content={owner} />
+  <meta property="og:locale" content={t('ar_EG','en_US')} />
+  <meta property="og:image" content={absolute(category ? active.og : `/og/kai-${ar ? 'ar' : 'en'}.jpg`)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={category ? active.name : t('خيري شاهين بستيكر «أهلاً، اسمي خيري» جنب عنوان: موقع متفصّل على مقاس محلّك','Khairy Shaheen with a "Hello, my name is Kai" sticker next to the line: a website cut to fit your shop')} />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
