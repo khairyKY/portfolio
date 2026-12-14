@@ -1,0 +1,34 @@
+---
+const {ar,demo:d} = Astro.props
+---
+<article id={d.category} class="moment" data-time={d.time} data-moment={d.type} tabindex="-1" style={{'--sign':d.accent}}>
+  <div class="wrap">
+    <header data-reveal>
+      <time dir="ltr">{d.time}</time>
+      <p class="hand">{d.note}</p>
+      <h3>{d.name}</h3>
+      {d.type} <span class="stamp" data-slam>{ar?'نموذج تجريبي':'Demo design'}</span>
+    </header>
+    <div class="devices">
+      <div class="stage">
+        <picture class="desktop">
+          <source media="(width < 900px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="/>
+          <img src={d.desktop} width="960" height="600" loading="lazy" alt={d.name+(ar?' على الكمبيوتر':' on desktop')}/>
+        </picture>
+        <button type="button" class="phone" data-demo={d.category} aria-haspopup="dialog">
+          <img src={d.phone} width="390" height="844" loading="lazy" alt={d.name+(ar?' على الموبايل':' on mobile')}/>
+          <span class="shutter"></span>
+        </button>
+      </div>
+      <button type="button" class="switch" aria-pressed="false">
+        <span>{ar?'شوف نسخة الكمبيوتر':'See desktop version'}</span>
+        <span>{ar?'شوف نسخة الموبايل':'See phone version'}</span>
+      </button>
+    </div>
+    <div class="benefits">
+      <ul>{d.benefits.map((b:string)=><li>{b}</li>)}</ul>
+      <a class="btn" href={d.chat}>{ar?'عايز زيه لشغلي':'I want a site like this'}<span class="ico"><svg aria-hidden="true"><use href="#wa"/></svg></span></a>
+      {d.liveUrl && <a href={d.liveUrl}>{ar?'شوف الموقع':'Visit site'}</a>}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,135 @@
+/* "A day in Kai's life" homepage. Own file so the older project pages keep global.css. */
+@import '@fontsource-variable/alexandria/index.css';
+
+html[dir=rtl] {
+  --font: 'Alexandria Variable', 'Bricolage Grotesque Variable', sans-serif;
+  --hand: 'Aref Ruqaa', cursive;
+}
+
+:root {
+  /* night-first palette; the sky layer tints it as the day scrolls by */
+  --bg: #0b0b12;
+  --surface: #14141d;
+  --surface-2: #1c1c27;
+  --line: #2a2a38;
+  --ink: #f3efe6;
+  --ink-2: #a9a6b4;
+  --ink-3: #7c7989;
+  --accent: #ff6b3d;            /* sunrise orange, the only accent */
+  --accent-soft: rgb(255 107 61 / 0.16);
+  --paper: #f3efe6;             /* polaroids, receipt, record sheets */
+  --paper-ink: #17161c;
+
+  --font: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --hand: 'Caveat', cursive;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace; /* system only, no third webfont */
+
+  /* type scale (workspace scale) */
+  --t-12: 0.75rem; --t-14: 0.875rem; --t-16: 1rem; --t-20: 1.25rem; --t-24: 1.5rem;
+  --t-32: 2rem; --t-40: 2.5rem; --t-56: 3.5rem; --t-72: 4.5rem;
+
+  /* 8px grid */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px;
+  --s-12: 48px; --s-16: 64px; --s-24: 96px; --s-32: 128px;
+
+  /* radius rule: pills for anything you press, 16px for cards, 4px for paper */
+  --r-card: 16px; --r-paper: 4px;
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --max: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-16);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--accent); color: var(--paper-ink); }
+
+.wrap { width: min(var(--max), 100% - 2 * var(--s-6)); margin-inline: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- sky: one fixed layer whose colour follows scroll (dawn > noon > dusk > night) ---------- */
+.sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 80% 0%, var(--sky-glow, rgb(255 107 61 / 0.13)), transparent 60%),
+    linear-gradient(180deg, var(--sky-top, #1a1530), var(--bg) 70%);
+}
+.sky::after { /* grain on a fixed layer only */
+  content: ''; position: absolute; inset: 0; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@property --sky-top { syntax: '<color>'; inherits: true; initial-value: #1a1530; }
+@property --sky-glow { syntax: '<color>'; inherits: true; initial-value: rgb(255 107 61 / 0.22); }
+@keyframes day {
+  0% { --sky-top:#101022; --sky-glow:rgb(140 130 255 / .12); }
+  16% { --sky-top: #2a1838; --sky-glow: rgb(255 107 61 / 0.15); } /* dawn */
+  30%  { --sky-top: #13283a; --sky-glow: rgb(120 190 255 / 0.18); } /* morning */
+  55%  { --sky-top: #1d2a2c; --sky-glow: rgb(255 214 140 / 0.16); } /* afternoon */
+  75%  { --sky-top: #34172b; --sky-glow: rgb(255 90 90 / 0.22); }   /* dusk */
+  100% { --sky-top: #0b0b16; --sky-glow: rgb(140 130 255 / 0.10); } /* night */
+}
+/* colour follows scroll position; it never moves anything, so it stays on under reduced motion */
+@supports (animation-timeline: scroll()) {
+  .sky { animation: day linear both; animation-timeline: scroll(root); animation-range: 0% 55%; }
+}
+
+/* ---------- shared bits ---------- */
+.hand { font-family: var(--hand); font-weight: 500; color: var(--accent); line-height: 1.1; }
+.mark { /* marker highlight, like a highlighter pen */
+  background: linear-gradient(transparent 55%, var(--accent-soft) 55%);
+  padding-inline: 0.1em;
+}
+.h2 { font-size: clamp(var(--t-32), 5vw, var(--t-56)); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; margin: 0; }
+.lead { color: var(--ink-2); font-size: var(--t-20); max-width: 46ch; margin: var(--s-4) 0 0; }
+section { padding-block: var(--s-24); }
+@media (max-width: 767px) { section { padding-block: var(--s-16); } }
+
+/* pill button with nested icon (button-in-button) */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--s-3);
+  padding: 8px; padding-inline-start:24px;
+  border-radius: 999px; font: 600 var(--t-16)/1 var(--font); text-decoration: none; white-space: nowrap;
+  background: var(--ink); color: var(--paper-ink); border: 1px solid var(--ink);
+  transition: transform .5s var(--ease), background .3s var(--ease);
+}
+.btn .ico { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; background: rgb(0 0 0 / 0.08); transition: transform .5s var(--spring); }
+.btn:hover .ico { transform: translate(2px, -2px) scale(1.05); }
+.btn:active { transform: scale(0.98); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost .ico { background: rgb(255 255 255 / 0.08); }
+.btn svg { width: 16px; height: 16px; }
+
+/* reveal on scroll (js adds .in). Hidden state only when js is running. */
+.js [data-reveal] { opacity: 0; transform: translateY(32px); filter: blur(6px); transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); }
+.js [data-reveal].in { opacity: 1; transform: none; filter: none; }
+
+/* "ACTUALLY SHIPPED" rubber stamp */
+.stamp {
+  display: inline-block; padding: 6px 14px; border: 3px solid var(--accent); border-radius: 6px;
+  color: var(--accent); font: 800 var(--t-14)/1 var(--font); letter-spacing: 0.12em; text-transform: uppercase;
+  transform: rotate(var(--rot, -8deg)); mix-blend-mode: screen;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.js .stamp[data-slam] { opacity: 0; transform: rotate(var(--rot, -8deg)) scale(2.4); }
+.js .stamp[data-slam].in { opacity: 1; transform: rotate(var(--rot, -8deg)) scale(1); transition: transform .45s var(--spring), opacity .15s linear; }
+
+/* Reduced motion: drop big travel (slides, slams, blur), keep fades, hover feedback, flips and dragging.
+   Kai's own browser reports "reduce", so a blanket kill made the page feel dead. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js [data-reveal] { transform: none; filter: none; transition: opacity .6s var(--ease); }
+  .js .stamp[data-slam], .js .stamp[data-slam].in { transform: rotate(var(--rot, -8deg)); transition: opacity .4s var(--ease); }
+}

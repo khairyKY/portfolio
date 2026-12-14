@@ -1,0 +1,93 @@
+/* Alive kit: every section gets the hero's energy.
+   Smooth (--glide) = story and things that follow you. steps() = game feedback.
+   Entry animations use fill-mode "backwards" so hover transforms still work after they finish. */
+
+/* XP bar: fills as you scroll, in 40 chunky steps */
+.xp { position: fixed; inset: 0 0 auto; height: 10px; z-index: 150; pointer-events: none; background: #05050b; border-bottom: 2px solid #2d2d3d; }
+.xp::after { content: ''; position: absolute; inset: 2px; transform: scaleX(0); transform-origin: left;
+  background: repeating-linear-gradient(90deg, var(--diamond) 0 14px, #2bc5b4 14px 16px); }
+html[dir=rtl] .xp::after { transform-origin: right; }
+@supports (animation-timeline: scroll()) { .xp::after { animation: xp steps(40) both; animation-timeline: scroll(root); } }
+@supports not (animation-timeline: scroll()) { .xp { display: none; } }
+@keyframes xp { to { transform: scaleX(1); } }
+
+/* section titles type themselves in (8-bit wipe) */
+.js .h2[data-type] { clip-path: inset(-0.2em 100% -0.2em 0); }
+html[dir=rtl] .js .h2[data-type] { clip-path: inset(-0.2em 0 -0.2em 100%); }
+.js .h2[data-type].in { clip-path: inset(-0.2em 0 -0.2em 0); transition: clip-path .75s steps(14); }
+
+/* staggered lists: smooth glide by default */
+.js [data-stagger]:not(.in) > * { opacity: 0; }
+.js [data-stagger].in > * { animation: glide-in .9s var(--glide) backwards; animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes glide-in { from { opacity: 0; transform: translateY(22px); } }
+/* ...and 8-bit pops for the game-y lists */
+.js :is(.benefits ul, #choices, .slip dl, .row, .resumes)[data-stagger].in > * {
+  animation: pop .32s steps(3) backwards; animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes pop { from { opacity: 0; transform: scale(.35); } }
+
+/* shop signs: one random sign buzzes now and then (JS adds .buzz) */
+#choices a.buzz { animation: flicker .6s steps(1) 1; }
+
+/* idle float: demo phones, desktops, hero cards (uses `translate`, so tilt/flip transforms keep working) */
+.stage .phone { animation: bob 6s ease-in-out infinite; }
+.stage .desktop { animation: bob 8s ease-in-out infinite reverse; }
+.window .phone { animation: bob 5.5s ease-in-out infinite; }
+.window figure { animation: bob 7s ease-in-out -2s infinite; }
+.moment:nth-of-type(odd) .stage > * { animation-delay: -3s; }
+@keyframes bob { 50% { translate: 0 -12px; } }
+.stage .phone:hover, .window .phone:hover { animation-play-state: paused; }
+
+/* polaroids sway; stop while dragged */
+.pile .polaroid { animation: sway 5s ease-in-out infinite; }
+.pile .polaroid:nth-child(2n) { animation-duration: 6.5s; animation-direction: reverse; }
+.pile .polaroid.dragging, .pile .polaroid:hover { animation-play-state: paused; }
+@keyframes sway { 50% { rotate: 2.5deg; translate: 0 -6px; } }
+
+/* midnight: shutters slam down one by one, screens glow behind them */
+.js .row.in .shutter { animation: slam .45s steps(4) backwards; animation-delay: calc(var(--i, 0) * 140ms + .35s); }
+@keyframes slam { from { transform: translateY(-100%); } }
+.row.in .shop-gap img { animation: glow 3.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.45s); }
+@keyframes glow { 50% { filter: brightness(1.35) saturate(1.2); } }
+.closing time { animation: glitch 5s steps(1) infinite; }
+@keyframes glitch {
+  0%, 90%, 100% { translate: 0; }
+  92% { translate: 4px 0; text-shadow: -4px 0 var(--diamond), 4px 0 #ff2d6b; }
+  94% { translate: -3px 0; text-shadow: 3px 0 var(--diamond), -3px 0 #ff2d6b; }
+}
+
+/* employment sheet + archive + footer: smooth glide (story) */
+.archive a:hover small { color: var(--diamond); }
+
+/* good night wordmark: rises in, and a pixel colour sweep runs on hover */
+.js .wordmark { opacity: 0; translate: 0 48px; transition: opacity 1.2s var(--glide), translate 1.4s var(--glide); }
+.js .wordmark.in { opacity: 1; translate: 0; }
+.wordmark { pointer-events: auto; }
+.wordmark:hover {
+  background: linear-gradient(90deg, var(--ink), var(--accent), var(--diamond), var(--ink)) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sweep 1.4s steps(14) infinite;
+}
+@keyframes sweep { to { background-position: 100% 0; } }
+
+/* benefits: game-checklist feel on hover */
+.benefits li { transition: color .1s steps(1), translate .1s steps(2); }
+.benefits li:hover { color: var(--diamond); translate: 4px 0; }
+html[dir=rtl] .benefits li:hover { translate: -4px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* keep reveals as fades; drop idle movement */
+  .js [data-stagger].in > *,
+  .js :is(.benefits ul, #choices, .slip dl, .row, .resumes)[data-stagger].in > * { animation: fade-in .5s ease backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+  @keyframes fade-in { from { opacity: 0; } }
+  .stage .phone, .stage .desktop, .window .phone, .window figure, .pile .polaroid, .closing time, #choices a.buzz, .row.in .shop-gap img { animation: none; }
+  .js .row.in .shutter { animation: none; }
+  .js .wordmark { translate: none; }
+}
+
+/* animation-timeline lives in its own, more specific rule: the CSS minifier otherwise folds it into the
+   `animation` shorthand, which browsers reject (shorthand can't set a timeline). Fixes the XP bar and the sky. */
+@supports (animation-timeline: scroll()) {
+  html .xp::after { animation-name: xp; animation-timing-function: steps(40); animation-fill-mode: both; animation-duration: auto; animation-timeline: scroll(root); }
+  html .sky { animation-name: day; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: scroll(root); animation-range: 0% 55%; }
+}

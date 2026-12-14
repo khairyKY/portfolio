@@ -1,0 +1,37 @@
+---
+const {ar,chat} = Astro.props
+---
+<nav class="island" aria-label={ar?'أقسام الصفحة':'Sections'}>
+  <span class="clock"><span class="t" dir="ltr" id="island-time">--:--</span><span class="l" id="island-label">{ar?'طنطا دلوقتي':'Tanta, now'}</span></span>
+  <a href="#street">{ar?'الشارع':'Street'}</a>
+  <a href="#ours">{ar?'محلنا':'Our shop'}</a>
+  <a href="#after">{ar?'بعد الشغل':'After hours'}</a>
+  <a class="direct" href={chat} aria-label={ar?'واتساب':'WhatsApp'}><svg width="22" height="22" aria-hidden="true"><use href="#wa"/></svg><span>WhatsApp</span></a>
+</nav>
+<style>
+  .island {
+    position: fixed; white-space:nowrap; z-index: 100; left: 50%; bottom: var(--s-4); transform: translateX(-50%);
+    display: flex; align-items: center; gap: var(--s-2); padding: 6px;
+    background: rgb(20 20 29 / 0.72); border: 1px solid var(--line); border-radius: 999px;
+    backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 40px rgb(0 0 0 / 0.4);
+    max-width: calc(100vw - 16px);
+  }
+  .clock { display: grid; padding: 4px var(--s-4) 4px var(--s-3); min-width: 112px; border-inline-end: 1px solid var(--line); }
+  .t { font: 700 var(--t-16)/1.1 var(--mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .l { font-size: var(--t-12); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  a { display: block; padding: 10px var(--s-4); border-radius: 999px; text-decoration: none; font-weight: 600; font-size: var(--t-14); color: var(--ink-2); transition: color .3s var(--ease), background .3s var(--ease); }
+  a:hover { color: var(--ink); background: rgb(255 255 255 / 0.06); }
+  .direct { display:flex; align-items:center; gap:8px; background: var(--accent); color: var(--paper-ink); }
+  .direct:hover { background: var(--ink); color: var(--paper-ink); }
+  @media (max-width: 767px) {
+    .island { bottom: var(--s-2); gap: 0; }
+    .clock { min-width: 0; padding-inline: var(--s-2); }
+    .l { display: none; }
+    a { padding: 10px var(--s-2); font-size: var(--t-12); }
+    .direct span { display:none }
+    a { padding-inline:clamp(4px,1.7vw,8px) }
+    .direct { padding:10px }
+  }
+  @supports not (backdrop-filter: blur(1px)) { .island { background: var(--surface); } }
+</style>

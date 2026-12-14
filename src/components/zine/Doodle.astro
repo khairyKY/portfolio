@@ -1,0 +1,277 @@
+---
+interface Props { ar: boolean }
+const { ar } = Astro.props
+const tools = ['marker','spray','stamp','eraser']
+const colors = ['#D3222A','#141414','#00b3c6','#FAFAF7']
+---
+<template id="ink-stamps">
+  <svg data-mark="paw" viewBox="-20 -20 40 40">
+    <path fill="#141414" d="M-11 10Q0 -10 11 10Q16 20 0 16Q-16 20 -11 10M-18 -3a4 5 0 1 0 8 0a4 5 0 1 0-8 0M-9 -11a4 6 0 1 0 8 0a4 6 0 1 0-8 0M1 -11a4 6 0 1 0 8 0a4 6 0 1 0-8 0M10 -3a4 5 0 1 0 8 0a4 5 0 1 0-8 0"/>
+  </svg>
+  <svg data-mark="coffee" viewBox="-20 -20 40 40">
+    <path fill="none" stroke="rgba(110,70,40,.35)" stroke-width="1.8" d="M-17 -5A18 17 0 1 1 -6 16M-9 15Q-17 11 -18 1M-15 6Q-10 18 4 16M15 -9L16 -7"/>
+    <path fill="rgba(110,70,40,.35)" d="M-18 -9h2v2h-2ZM-15 13h1v1h-1ZM12 14h2v1h-2Z"/>
+  </svg>
+  <svg data-mark="tread" viewBox="-20 -20 40 40">
+    <path fill="#141414" d="M-20 -8h5l4 7h-5Zm7 0h5l4 7h-5Zm7 0h5l4 7h-5Zm7 0h5l4 7H5Zm7 0h5l4 7h-5ZM-20 8h5l4 -7h-5Zm7 0h5l4 -7h-5Zm7 0h5l4 -7h-5Zm7 0h5l4 -7H5Zm7 0h5l4 -7h-5Z"/>
+  </svg>
+  <svg data-mark="eye" viewBox="-20 -20 40 40">
+    <path fill="#4cc26a" stroke="#141414" stroke-width="2" d="M-18 -10Q0 -12 18 4Q-10 20 -18 -10Z"/>
+    <path fill="#141414" d="M-1 -7Q-6 0 0 10Q5 1 -1 -7"/>
+  </svg>
+  <svg data-mark="web" viewBox="-20 -20 40 40">
+    <path fill="none" stroke="#141414" d="M-20 0H20M-10 -17L10 17M-10 17L10 -17M-14 0Q-7 -4 -7 -12Q0 -8 7 -12Q7 -4 14 0Q7 4 7 12Q0 8 -7 12Q-7 4 -14 0Z"/>
+  </svg>
+</template>
+<canvas id="doodle" hidden aria-hidden="true"></canvas>
+<div id="doodle-bar" hidden role="group" aria-label={ar ? 'أدوات الرسم' : 'Drawing tools'}>
+  <div>
+    {tools.map((tool,i) => <button data-tool={tool} aria-pressed={i === 0}>
+      {ar ? ['قلم','سبراي','\u062e\u062a\u0645','أستيكة'][i] : tool === 'stamp' ? 'Stamp' : tool.toUpperCase()}
+    </button>)}
+  </div>
+  <div>
+    {colors.map((color,i) => <button data-color={color} style={`--paint:${color}`} aria-pressed={i === 0}
+      aria-label={(ar ? ['أحمر','أسود','سماوي','أبيض'] : ['Red','Ink','Cyan','White'])[i]}/>)}
+  </div>
+  <div>
+    <button data-action="undo">{ar ? 'تراجع' : 'Undo'}</button>
+    <button data-action="clear">{ar ? 'امسح' : 'Clear'}</button>
+    <button data-action="save">{ar ? 'حمّل رسمتك' : 'Save it'}</button>
+    <button data-action="done">{ar ? 'خلاص' : 'Done'}</button>
+  </div>
+</div>
+<style is:global>
+  header { position:relative; z-index:80 }
+  .toybox {
+    position:fixed; inset-inline-start:16px; bottom:calc(16px + env(safe-area-inset-bottom));
+    z-index:85; display:flex; align-items:center; gap:10px;
+  }
+  .toybox button:not([hidden]) {
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    height:34px; padding:0 12px; background:var(--white); color:var(--ink);
+    border:2px solid var(--ink); border-radius:10px;
+    box-shadow:0 0 0 3px var(--white),2px 4px var(--shade);
+    font:400 13px/1 var(--marker); rotate:-2deg; white-space:nowrap;
+  }
+  #draw { rotate:2deg }
+  .toybox button svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+  .toybox:lang(ar) button,#doodle-bar:lang(ar) button { font:600 13px/1.4 'Alexandria Variable',sans-serif }
+  #draw[aria-pressed=true], #doodle-bar [data-action=done] { background:var(--red); color:var(--white); text-decoration:none }
+  #doodle { position:absolute; top:0; left:0; z-index:60; pointer-events:none }
+  .drawing #doodle {
+    pointer-events:auto; touch-action:none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg stroke='%23D3222A' stroke-width='2'%3E%3Cpath d='M12 0v7m0 10v7M0 12h7m10 0h7'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23D3222A'/%3E%3C/g%3E%3C/svg%3E") 12 12,crosshair;
+  }
+  #doodle-bar:not([hidden]) {
+    display:grid;
+    position:fixed; z-index:90; bottom:calc(12px + env(safe-area-inset-bottom)); left:50%; translate:-50% 0;
+    width:min(400px,96vw); padding:7px; border:2px solid; border-radius:12px;
+    background:var(--white); box-shadow:3px 4px var(--ink); font:700 14px/1.3 var(--label);
+  }
+  #doodle-bar > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding-block:4px }
+  #doodle-bar > div + div { border-top:1px solid var(--shade) }
+  #doodle-bar button { min-height:38px; border-radius:7px }
+  #doodle-bar [data-tool][aria-pressed=true] { color:var(--white); background:var(--ink) }
+  #doodle-bar [data-color]::before {
+    content:''; display:block; margin:auto; width:24px; height:24px; border:2px solid;
+    border-radius:50%; background:var(--paint);
+  }
+  #doodle-bar [data-color][aria-pressed=true]::before { outline:2px solid; outline-offset:2px }
+  @media (max-width:960px) {
+    .drawing .toybox { bottom:calc(200px + env(safe-area-inset-bottom)) }
+  }
+  @media (max-width:699px) {
+    .toybox { inset-inline-start:14px; gap:8px }
+    .toybox button:not([hidden]) {
+      width:34px; height:34px; padding:0; border-radius:50%;
+      box-shadow:0 0 0 2px var(--white),2px 3px var(--shade);
+    }
+    .toybox button span { display:none }
+    .toybox button svg { width:18px; height:18px }
+    .js .drawing header .quick {
+      bottom:calc(200px + env(safe-area-inset-bottom)); opacity:1; visibility:visible; translate:none; pointer-events:auto;
+    }
+  }
+</style>
+<script is:inline>
+(() => {
+  const canvas = document.querySelector('#doodle')
+  const ctx = canvas.getContext('2d')
+  const toggle = document.querySelector('#draw')
+  const bar = document.querySelector('#doodle-bar')
+  const key = 'kai-doodle-v1'
+  const stamps = [...document.querySelector('#ink-stamps').content.children]
+  let strokes = [], active, pointer, nextStamp = 0
+  let tool = 'marker', color = '#D3222A'
+
+  function store() {
+    try {
+      if (!strokes.length || strokes.length > 200 || strokes.some(s => s.points.length > 2000))
+        sessionStorage.removeItem(key)
+      else sessionStorage.setItem(key, JSON.stringify(strokes))
+    } catch { /* Private browsing or storage quota. */ }
+  }
+
+  function paint({tool,color,points}, i) {
+    const [x,y,pressure,seed] = points[i]
+    const [a,b] = points[i-1] || points[i]
+    ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over'
+    ctx.strokeStyle = ctx.fillStyle = color
+    if (tool === 'stamp') {
+      const icon = stamps[seed]
+      if (!icon) return
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.scale(1.6,1.6)
+      for (const path of icon.children) {
+        const shape = new Path2D(path.getAttribute('d'))
+        if (path.getAttribute('fill') !== 'none') {
+          ctx.fillStyle = path.getAttribute('fill')
+          ctx.fill(shape)
+        }
+        if (path.hasAttribute('stroke')) {
+          ctx.strokeStyle = path.getAttribute('stroke')
+          ctx.lineWidth = Number(path.getAttribute('stroke-width') || 1)
+          ctx.stroke(shape)
+        }
+      }
+      ctx.restore()
+      return
+    }
+    if (tool === 'spray') {
+      // A seed per dab keeps every dot in place on replay.
+      let state = seed
+      const random = () => (state = state * 16807 % 2147483647) / 2147483647
+      ctx.globalAlpha = .75
+      for (let n=0; n<24; n++) {
+        const angle = random()*Math.PI*2, r = Math.sqrt(random())*16
+        ctx.beginPath()
+        ctx.arc(x+r*Math.cos(angle), y+r*Math.sin(angle), 1+random(), 0, Math.PI*2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+      return
+    }
+    ctx.lineWidth = tool === 'eraser' ? 24 : tool === 'web' ? 2 : 6*pressure
+    ctx.beginPath()
+    ctx.moveTo(a,b)
+    ctx.lineTo(x,y)
+    ctx.stroke()
+    if (tool === 'web' && i) {
+      ctx.lineWidth = .8
+      ctx.beginPath()
+      for (const k of [-.12,.12]) {
+        ctx.moveTo(a,b)
+        ctx.quadraticCurveTo((a+x)/2+k*(y-b),(b+y)/2-k*(x-a),x,y)
+      }
+      ctx.stroke()
+    }
+  }
+  function replay() {
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    for (const s of strokes) s.points.forEach((_,i) => paint(s,i))
+  }
+  function resize() {
+    // Exclude the old canvas from measurements when the document shrinks.
+    canvas.style.width = canvas.style.height = '0px'
+    canvas.hidden = bar.hidden && !strokes.length
+    if (canvas.hidden) {
+      canvas.width = canvas.height = 0
+      return
+    }
+    const root = document.documentElement
+    const w = root.scrollWidth, h = root.scrollHeight
+    const dpr = Math.min(devicePixelRatio || 1,2)
+    canvas.style.width = w+'px'
+    canvas.style.height = h+'px'
+    canvas.width = Math.ceil(w*dpr)
+    canvas.height = Math.ceil(h*dpr)
+    ctx.scale(dpr,dpr)
+    ctx.lineCap = 'round'
+    replay()
+  }
+  function finish() {
+    if (!active) return
+    active = pointer = null
+    store()
+  }
+  function mode(on) {
+    finish()
+    document.body.classList.toggle('drawing',on)
+    toggle.setAttribute('aria-pressed',String(on))
+    bar.hidden = !on
+    resize()
+    if (!on) toggle.focus({preventScroll:true})
+  }
+  function add(e) {
+    const pressure = e.pointerType === 'pen' && e.pressure ? .4 + e.pressure*1.2 : 1
+    const point = [e.pageX,e.pageY,pressure]
+    if (active.tool === 'spray') point.push(1+Math.floor(Math.random()*2147483646))
+    if (active.tool === 'stamp') point.push(nextStamp++ % stamps.length)
+    active.points.push(point)
+    paint(active,active.points.length-1)
+    return point
+  }
+  canvas.onpointerdown = e => {
+    if (bar.hidden || active || !e.isPrimary || e.button) return
+    pointer = e.pointerId
+    canvas.setPointerCapture(pointer)
+    active = {tool,color,points:[]}
+    strokes.push(active)
+    add(e)
+    if (tool === 'stamp') finish()
+  }
+  canvas.onpointermove = e => { if (active && pointer === e.pointerId) add(e) }
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    if (pointer === e.pointerId) finish()
+  }
+  function download() {
+    ctx.globalCompositeOperation = 'destination-over'
+    ctx.fillStyle = '#ECEAE4'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    canvas.toBlob(blob => {
+      if (!blob) return
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = 'doodle-kai.png'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+    },'image/png')
+    replay()
+  }
+  bar.onclick = e => {
+    const button = e.target.closest('button')
+    if (!button) return
+    finish()
+    const data = button.dataset
+    if (data.tool || data.color) {
+      for (const b of bar.querySelectorAll(data.tool ? '[data-tool]' : '[data-color]'))
+        b.setAttribute('aria-pressed',String(b === button))
+      if (data.tool) tool = data.tool
+      else color = data.color
+    } else if (data.action === 'done') mode(false)
+    else if (data.action === 'save') download()
+    else {
+      const last = data.action === 'undo' ? strokes.pop() : null
+      if (!last) strokes = []
+      replay()
+      store()
+    }
+  }
+  toggle.hidden = false
+  toggle.onclick = () => mode(bar.hidden)
+  document.addEventListener('keydown', e => { if (!bar.hidden && e.key === 'Escape') mode(false) })
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key))
+    if (Array.isArray(saved) && saved.length <= 200 && saved.every(s =>
+      Array.isArray(s.points) && s.points.length <= 2000 && s.points.every(p =>
+        Array.isArray(p) && p.length >= 3 && p.every(Number.isFinite)))) strokes = saved
+  } catch {}
+  window.addEventListener('resize',resize)
+  window.addEventListener('pagehide',finish)
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(document.body)
+  nextStamp = strokes.filter(s => s.tool === 'stamp').length
+  if (strokes.length) resize()
+})()
+</script>

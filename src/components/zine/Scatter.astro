@@ -1,0 +1,54 @@
+---
+interface Props { group: number; ar: boolean }
+const { group, ar } = Astro.props
+const sizes: Record<string,[number,number]> = {
+  'spidey-badge':[384,329], 'toothless-meme':[424,387], latte:[228,384], 'bmw-m':[344,125],
+  'pixel-cat':[304,258], 'race-plates':[324,291], 'one-last-time':[364,261],
+  'night-fury':[424,424], dice:[304,300], 'tyre-table':[332,384], hobie:[364,319],
+  'dragon-yinyang':[243,324], 'pirelli-table':[380,384], vinyl:[364,364], 'httyd-sail':[324,303],
+  'bolt-2':[159,289], 'stop-art':[321,324], ace:[195,324], 'spider-punk':[364,153],
+  'no-risk':[384,155], 'pixel-toothless':[304,301], bolts:[222,304],
+  'bolt-1':[179,207], 'bolt-3':[215,182], burst:[364,354], 'heart-pin':[364,279]
+}
+const jokes: Record<string,string> = {
+  'pixel-cat': 'Project manager. Unpaid. Mostly naps.',
+  'pixel-toothless': 'Toothless is just a big cat with wings.',
+  latte: 'The coffee that writes the code.',
+  'tyre-table': 'From the tyre shop, straight to a table.',
+  'bmw-m': 'The dream.',
+  'race-plates': 'No risk, no Porsche.',
+  'toothless-meme': 'When they say "Exactly like this one"',
+  dice: 'Different site every roll',
+  ace: 'Last card up my sleeve: your site'
+}
+const tag = ar ? ['','شغل','','','','','خيري كان هنا'] : ['','WORK','','MINE','','','KAI WAS HERE']
+const point = (i:number,r:number) => [Math.cos(i*Math.PI/14)*r, Math.sin(i*Math.PI/14)*r].map(Math.round).join(' ')
+const spokes = Array.from({length:8},(_,i)=>'M0 0L'+point(i,180-i%3*12)).join('')
+const silk = Array.from({length:35},(_,n)=>{
+  const i=n%7, r=18+n*4
+  return (i ? '' : 'M'+point(i,r))+'Q'+point(i+.5,r*.83)+' '+point(i+1,r+4)
+}).join('')
+---
+{group === 0 && <svg class="corner" aria-hidden="true" viewBox="0 0 180 180">
+  <path pathLength="1" d={spokes}/><path pathLength="1" d={silk}/>
+</svg>}
+{group === 6 && <span class="coffee-ring" aria-hidden="true"/>}
+<div class="scatter" data-group={group} aria-hidden="true"></div>
+{group === 0 && <template id="pin-pool">
+  {Object.entries(sizes).map(([name,[width,height]]) => (
+    <div class="pin" data-name={name} title={jokes[name]}>
+      <svg class="anchor" viewBox="0 0 32 14"><path d="M1 1L16 13V0M16 13L31 1M9 7Q16 4 23 7"/></svg>
+      <div class="swing">
+        <img src={'/stickers/'+name+'.webp'} draggable="false" alt="" width={width} height={height} decoding="async"/>
+      </div>
+    </div>
+  ))}
+</template>}
+{tag[group] && <div class="spray" aria-hidden="true">
+  <svg class="spatter" viewBox="0 0 160 110">
+    <path d="M33 56Q3 30 48 39L27 11 64 32Q80 1 92 33L125 16 107 44Q148 62 106 66L124 93 89 77Q81 104 65 79L37 94 46 72 8 69Z"/>
+    <circle cx="13" cy="34" r="4"/><circle cx="57" cy="14" r="3"/><circle cx="139" cy="35" r="6"/>
+    <circle cx="151" cy="51" r="2"/><circle cx="28" cy="83" r="3"/><circle cx="94" cy="96" r="5"/>
+  </svg>
+  {tag[group]}<i/>
+</div>}

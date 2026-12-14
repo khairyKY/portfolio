@@ -1,0 +1,9 @@
+---
+interface Props { words: string[] }
+const [before, after] = Astro.props.words
+---
+<span class="edit"><del>{before}</del><ins>{after}</ins>
+  <svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M5 23 Q78 10 193 6 L24 19 Q112 13 196 16" pathLength="1" />
+  </svg>
+</span>

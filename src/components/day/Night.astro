@@ -1,0 +1,90 @@
+---
+import {contact} from '../../data/freelance'
+const {ar,chat} = Astro.props
+const year = new Date().getFullYear()
+---
+<section id="night">
+  <div class="wrap">
+    <div>
+      <h2 class="h2">{ar?'خيري شاهين':'Khairy Shaheen'}</h2>
+      <p class="lead">{ar?'طنطا، مصر':'Tanta, Egypt'}</p>
+    </div>
+    <article>
+      <div class="form">Form KS-CV / 1 page</div>
+      <h3>{ar?'السيرة الذاتية':'Curriculum Vitae'}</h3>
+      <span class="stamp" data-slam>APPROVED</span>
+      <a class="btn" href="/files/Khairy_Shaheen_CV.pdf" download>
+        {ar?'حمّل نسخة':'Take a copy'}
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M8 1v10M3 6l5 5 5-5M2 14h12" />
+          </svg>
+        </span>
+      </a>
+      <div class="resumes">
+        <a href="/files/Khairy_Shaheen_Resume_SWE.pdf">SWE resume</a>
+        <a href="/files/Khairy_Shaheen_Resume_AI_ML.pdf">AI/ML resume</a>
+        <a href="/files/Khairy_Shaheen_Resume_IT_Ops.pdf">IT Ops resume</a>
+      </div>
+    </article>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <a href={chat} class="direct">WhatsApp <bdi dir="ltr">{contact.whatsapp}</bdi></a>
+    <a href={contact.tel} dir="ltr">{contact.phone}</a>
+    <a href={'mailto:'+contact.email}>{contact.email}</a>
+    <a href={contact.github}>GitHub</a>
+    <a href={contact.linkedin}>LinkedIn</a> <span>{year}</span></div>
+  <div class="wordmark" aria-hidden="true">{ar?'تصبح على خير':'good night.'}</div>
+</footer>
+
+<style>
+  section .wrap { display: grid; align-items: center; gap: var(--s-12); }
+  @media (min-width: 768px) {
+    section .wrap { grid-template-columns: 1fr min(42%, 380px); }
+  }
+  time {
+    display: block;
+    color: var(--accent);
+    font: 700 clamp(var(--t-40), 7vw, var(--t-72))/1 var(--mono);
+    margin-bottom: var(--s-6);
+  }
+  .contacts, .resumes { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-8); }
+  article {
+    display: grid;
+    justify-items: start;
+    width: min(100%, 380px);
+    justify-self: center;
+    background: var(--paper);
+    color: var(--paper-ink);
+    border-radius: var(--r-paper);
+    padding: var(--s-6);
+    transform: rotate(1.5deg);
+  }
+  .form { font: var(--t-14)/1.5 var(--mono); border-bottom: 1px solid; width: 100%; padding-bottom: var(--s-3); }
+  h3 { font-size: var(--t-32); line-height: 1.1; margin: var(--s-6) 0 0; }
+  .stamp { justify-self: end; margin: var(--s-6) 0; mix-blend-mode: multiply; }
+  article .btn { background: var(--paper-ink); color: var(--paper); }
+  article .ico { background: var(--paper); color: var(--paper-ink); }
+  .resumes { font-size: var(--t-14); text-underline-offset: var(--s-1); }
+  footer { overflow: hidden; padding-bottom: 96px; }
+  footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2);
+    border-top: 1px solid var(--line);
+    padding-block: var(--s-6);
+    color: var(--ink-2);
+    font-size: var(--t-14);
+  }
+  .wordmark {
+    font-size: clamp(var(--t-40), 15vw, 18rem);
+    font-weight: 800;
+    line-height:1.5;
+    color: var(--ink-2);
+    text-align: center;
+    white-space: nowrap;
+  }
+</style>

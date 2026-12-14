@@ -1,0 +1,117 @@
+---
+const EAND_SVG = `<svg viewBox="0 0 186 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M157.553 94.256C164.028 82.7057 167.896 69.6891 169.247 57.0622H149.239C148.755 64.8923 147.21 72.8206 144.599 79.8685C141.988 86.8183 138.605 92.9833 134.256 98.1725C127.78 105.806 119.37 110.701 109.899 110.701C98.6861 110.701 90.9537 105.806 87.9581 97.6846H66.4995C63.0195 106.103 54.8053 110.41 44.4622 110.41C33.056 110.41 21.3618 102.089 20.1049 85.1558H87.0888C88.8274 76.8351 95.3057 70.5721 105.84 66.5575C105.84 66.5575 115.602 62.9355 125.269 58.7274C138.608 52.4644 148.66 41.3038 148.66 27.1125C148.66 6.94982 131.648 0 116.28 0C96.8506 0 82.5457 10.2776 82.5457 26.72C82.5457 36.4089 87.7643 45.5118 95.3999 54.6147C91.3412 56.0837 87.4737 57.9425 83.8968 60.2918C77.7119 42.9663 63.5012 31.8084 44.0746 31.8084C18.4604 31.8084 0 51.287 0 78.6911C0 106.095 16.528 127.043 45.4284 127.043C58.6702 127.043 68.7226 122.148 75.6826 115.296C82.7395 122.636 93.3706 127.043 106.419 127.043C122.465 127.043 135.513 120.584 145.565 110.6L158.419 124.792H185.678L157.553 94.256ZM116.28 15.3659C123.625 15.3659 129.619 19.574 129.619 27.8947C129.619 35.5286 125.075 42.969 114.926 47.5695L114.732 47.3733C108.739 40.914 103.038 33.4736 103.038 26.4284C103.135 19.3805 109.32 15.3659 116.28 15.3659ZM43.8835 47.6649C55.5777 47.6649 66.3084 56.2773 66.7902 70.4713H20.008C21.6524 53.2439 34.5066 47.6649 43.8835 47.6649Z"/></svg>`;
+
+const {ar} = Astro.props
+const arabic = [
+  ['متدرّب تصميم واجهات وتجربة مستخدم','راجعت موقع الشركة وسجّلت ٢٦ ملاحظة، وصمّمت نظام ألوان فاتح وغامق وصفحة رئيسية جديدة على فيجما.'],
+  ['من المبيعات لإدارة التقنية','بدأت في مبيعات محل العيلة، واستلمت الموقع في مايو ٢٠٢٦ وفعّلت الدفع بالبطاقات والمحافظ.'],
+  ['متدرّب أمن معلومات','اتدرّبت على تصميم شبكات آمنة في المعمل.'],
+  ['مساعد فني','جمّعت وظبّطت أكتر من ٤٠ جهاز كمبيوتر وساعدت الزباين يختاروا قطع تناسب ميزانيتهم.'],
+]
+const experiences = [
+  {
+    company: "e& (Etisalat)",
+    role: "UI/UX Design Intern",
+    date: "Aug 2026 - Sep 2026",
+    location: "Cairo, Egypt (Hybrid)",
+    iconSvg: EAND_SVG,
+    rotation: '-7deg',
+    bullets: [
+      "Audited the e& CX Solutions site and documented 26 findings, including 4 high-severity issues.",
+      "Traced the search visibility problem to how the Angular app handled routing.",
+      "Built a Figma design system with light and dark themes and redesigned the landing page."
+    ]
+  },
+  {
+    company: "Shaheen for Import & Export",
+    role: "Sales → Operations → Technical Lead (family business)",
+    date: "Aug 2022 - Present",
+    location: "Tanta, Egypt",
+    iconImg: '/images/shaheen-logo.svg',
+    rotation: '4deg',
+    bullets: [
+      "Joined the family tire and battery business in sales at 18 and went on to lead technical operations.",
+      "Took over shaheentire.com in May 2026 as its only engineer.",
+      "Launched card and mobile wallet payments with Paymob and automated restocking for unpaid orders."
+    ]
+  },
+  {
+    company: "Optima Professional Services",
+    role: "Cybersecurity Intern",
+    date: "21 Jun - 2 Jul 2026",
+    location: "New Cairo, Egypt",
+    rotation: '-4deg',
+    bullets: [
+      "Designed secure networks in labs with Cisco Packet Tracer and Palo Alto firewalls.",
+      "Assessed network vulnerabilities with Nmap and completed red team capture the flag exercises."
+    ]
+  },
+  {
+    company: "PC Building Store",
+    role: "Technical Assistant",
+    date: "Jun 2019 - Aug 2022",
+    location: "Tanta, Egypt",
+    rotation: '7deg',
+    bullets: [
+      "Assembled and configured 40+ custom PCs for gaming, creative work and business.",
+      "Diagnosed cooling issues, BIOS conflicts and driver compatibility problems.",
+      "Helped customers choose cost-effective upgrades."
+    ]
+  },
+];
+---
+
+<section id="record">
+  <div class="wrap">
+    <header>
+      <h2 class="h2">{ar?'خبرتي في الشغل':'Employment record'}</h2>
+    </header>
+    <div class="sheet">
+      <div class="file">EMPLOYMENT RECORD / FILE: K. SHAHEEN</div>
+      {experiences.map((job,i) => (
+        <article>
+          <div class="details">
+            <div class="date" lang="en" dir="ltr">{job.date}</div>
+            <h3>{ar?arabic[i][0]:job.role}</h3>
+            <div class="company">
+              {job.iconSvg && <span class="logo" set:html={job.iconSvg} />}
+              {job.iconImg && <img src={job.iconImg} width="48" height="48" loading="lazy" alt="" />}
+              {job.company}
+            </div>
+            <div>{job.location}</div>
+          </div>
+          <ul>
+            {(ar?[arabic[i][1]]:job.bullets).map((bullet) => <li>{bullet}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  header, .company { display: flex; align-items: center; gap: var(--s-3); }
+  header { flex-wrap: wrap; gap: var(--s-4); margin-bottom: var(--s-12); }
+  .hand { font-size: var(--t-24); transform: rotate(-5deg); }
+  .sheet {
+    background: var(--paper);
+    color: var(--paper-ink);
+    border-radius: var(--r-paper);
+    padding: var(--s-6);
+  }
+  .file, .date { font: 600 var(--t-14)/1.5 var(--mono); }
+  .file { padding-bottom: var(--s-4); letter-spacing: .08em; border-bottom: 3px double; }
+  article { display: grid; align-items: start; gap: var(--s-4); padding-block: var(--s-8); }
+  article + article { border-top: 1px dashed; }
+  h3 { font-size: var(--t-24); line-height: 1.15; margin: var(--s-2) 0 var(--s-3); }
+  .company { font-weight: 700; }
+  .logo { width: var(--s-8); line-height: 0; }
+  .logo :global(svg) { width: 100%; }
+  ul { margin: 0; padding-inline-start: var(--s-6); }
+  li + li { margin-top: var(--s-2); }
+  .stamp { justify-self: end; align-self: center; mix-blend-mode: multiply; font-size: var(--t-12); }
+  @media (min-width: 768px) {
+    .sheet { padding: var(--s-8); transform: rotate(-.6deg); }
+    article { grid-template-columns: 2fr 3fr; gap: var(--s-6); }
+  }
+</style>

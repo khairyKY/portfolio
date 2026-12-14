@@ -1,0 +1,18 @@
+---
+const {ar,demo} = Astro.props
+---
+<div class="window">
+  <figure>
+    <img src="/images/kai-144.webp" width="144" height="144" alt="" loading="lazy"/>
+    <figcaption>{ar?'أنا خيري، من طنطا':"I'm Khairy, from Tanta"}</figcaption>
+  </figure>
+  <button type="button" class="phone" data-demo={demo.category} aria-haspopup="dialog">
+    <img id="preview" src={demo.phone} alt={demo.name+(ar?' على الموبايل':' on mobile')} width="390" height="844" loading="eager" fetchpriority="high"/>
+    <span class="shutter"></span>
+  </button>
+  <span class="hand">{ar?'جرّب من هنا':'Try it here'}
+    <svg viewBox="0 0 92 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+      <path d="M5 6Q11 60 85 39M69 29L86 39 73 54"/>
+    </svg>
+  </span>
+</div>

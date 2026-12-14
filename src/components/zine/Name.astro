@@ -1,0 +1,197 @@
+---
+interface Props { ar: boolean }
+const { ar } = Astro.props
+const letters = ar ? ['خيري'] : ['K','A','I']
+---
+<div class="tag hello slap">
+  <strong>{ar ? 'أهلاً،' : 'HELLO'}</strong> {ar ? 'اسمي' : 'my name is'}
+  <div class="name-paper">
+    <span class="autograph" role="img" aria-label={ar ? 'خيري (كاي)' : 'Kai'}>
+      <span class="lettering" aria-hidden="true">
+        {ar && <svg class="halo" viewBox="0 0 160 100">
+          <path d="M14 52Q2 26 44 29L27 9 69 21Q104 0 113 27L151 18 132 41Q166 70 117 72L126 94 92 77Q66 99 52 77L16 89 32 66Z"/>
+          <circle cx="8" cy="29" r="4"/><circle cx="146" cy="80" r="5"/><circle cx="69" cy="9" r="3"/>
+        </svg>}
+        {letters.map((letter,i) => <span class="piece" data-stock={ar ? 'word' : 'abc'[i]}>
+          <span class="print">
+            <span class="glyph" data-name={letter}>{letter}</span>
+            <span class="slice" data-name={letter}></span>
+            <span class="slice" data-name={letter}></span>
+          </span>
+        </span>)}
+        <svg class="underline" viewBox="0 0 240 24" preserveAspectRatio="none">
+          <path pathLength="1" d="M5 17L49 10 45 12 125 6 106 9 191 5 236 8 210 9 222 12 145 11 153 13 74 16 83 17 20 20"/>
+        </svg>
+      </span>
+      {ar && <small aria-hidden="true">(كاي)</small>}
+    </span>
+    {!ar && <small>Khairy Shaheen</small>}
+  </div>
+  <span class="peek" aria-hidden="true">
+    <svg viewBox="0 0 80 24">
+      {[0,1].map(i => <g transform={i ? 'translate(80 0) scale(-1 1)' : undefined}>
+        <path fill="#4cc26a" stroke="#141414" stroke-width="3" d="M3 3Q20 2 36 15Q8 32 3 3Z"/>
+        <path d="M18 5Q13 12 19 20Q24 13 18 5"/>
+      </g>)}
+    </svg>
+  </span>
+</div>
+<script is:inline>
+(() => {
+  const tag = document.querySelector('.hello')
+  const name = tag.querySelector('.autograph')
+  const eyes = tag.querySelector('.peek')
+  const pieces = [...name.querySelectorAll('.piece')]
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const latin = pieces.length === 3
+  const pick = list => list[Math.floor(Math.random()*list.length)]
+  let visible = false, idle, finish, returning
+
+  function swap(targets) {
+    if (!latin) return
+    const used = new Set(pieces.filter(p => !targets.includes(p)).map(p => p.dataset.stock))
+    for (const p of targets) {
+      const stock = pick([...'abcdef'].filter(s => !used.has(s) && s !== p.dataset.stock))
+      p.dataset.stock = stock
+      used.add(stock)
+    }
+  }
+  function reset() {
+    clearTimeout(idle)
+    clearTimeout(finish)
+    for (const p of pieces) p.classList.remove('cutting')
+  }
+  function schedule() {
+    if (visible && !motion.matches && !document.hidden)
+      idle = setTimeout(() => glitch([pick(pieces)], true), 5000 + Math.random()*4000)
+  }
+  function glitch(targets, single = false) {
+    reset()
+    if (motion.matches) return swap(targets)
+    const duration = single ? 200 : 300
+    for (const p of targets) {
+      p.style.setProperty('--beat', duration+'ms')
+      p.classList.add('cutting')
+    }
+    finish = setTimeout(() => {
+      reset()
+      if (!single || Math.random() < .5) swap(targets)
+      schedule()
+    }, duration)
+  }
+  name.onpointerenter = e => { if (e.pointerType === 'mouse') glitch(pieces) }
+  name.onpointerup = e => { if (e.pointerType !== 'mouse' && !window.getSelection()?.toString()) glitch(pieces) }
+  tag.onclick = () => {
+    if (motion.matches) return
+    eyes.classList.add('away')
+    clearTimeout(returning)
+    returning = setTimeout(() => eyes.classList.remove('away'), 600)
+  }
+  function sync() {
+    reset()
+    const active = visible && !motion.matches && !document.hidden
+    tag.classList.toggle('awake', active)
+    if (!active) {
+      clearTimeout(returning)
+      eyes.classList.remove('away')
+    }
+    schedule()
+  }
+  motion.addEventListener('change', sync)
+  document.addEventListener('visibilitychange', sync)
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }).observe(tag.closest('.hero'))
+  }
+  sync()
+})()
+</script>
+<style>
+  .name-paper { margin-top:8px; padding:12px 0 6px; font:400 clamp(46px,15vw,78px)/1.35 var(--marker) }
+  .autograph,.lettering { display:inline-flex; align-items:center; position:relative; vertical-align:middle; user-select:text }
+  .lettering { padding-bottom:18px; isolation:isolate }
+  .piece { --wait:0ms; position:relative; width:.82em; rotate:-8deg; scale:1.05; translate:0 2px }
+  .piece:nth-child(2) { rotate:6deg; scale:.96; translate:0 -3px; --wait:90ms }
+  .piece:nth-child(3) { rotate:-4deg; scale:1.09; --wait:180ms }
+  .print,.glyph,.slice { display:grid; place-items:center }
+  .print { position:relative; font:400 1em/1 Anton,sans-serif }
+  .glyph { width:100%; height:1.2em; clip-path:var(--cut); background:var(--stock) }
+  [data-stock=a] {
+    --stock:radial-gradient(#ffffff40 1px,transparent 1.2px) 0 0/5px 5px var(--ink);
+    --cut:polygon(2% 4%,96% 0,100% 72%,95% 98%,27% 96%,0 100%); color:white;
+  }
+  [data-stock=b] {
+    --stock:repeating-linear-gradient(#1414140c 0 1px,transparent 1px 4px) var(--paper);
+    --cut:polygon(0 2%,88% 0,100% 8%,95% 100%,5% 97%,7% 61%); text-shadow:3px 0 var(--red),-3px 0 #00b3c6;
+  }
+  :is([data-stock=b],[data-stock=e]) .print { font-family:Bangers,sans-serif }
+  [data-stock=c] {
+    --stock:var(--red); color:white;
+    --cut:polygon(4% 0,100% 6%,97% 94%,78% 98%,0 96%,3% 33%);
+  }
+  /* ponytail: Rubik Spray Paint draws I as an oval (read KAO), so the spray look is a mist shadow on Anton */
+  [data-stock=c] .print { font-family:Anton,sans-serif; text-shadow:0 0 2px rgba(255,255,255,.7),0 0 6px rgba(255,255,255,.35) }
+  [data-stock=c] .glyph { height:1.364em }
+  [data-stock=c] .print::after {
+    content:''; position:absolute; top:93%; left:24%; width:4px; height:12%; border-radius:0 0 50% 50%;
+    background:var(--red); box-shadow:9px -4px var(--red);
+  }
+  [data-stock=d] {
+    --stock:white; --cut:polygon(5% 8%,36% 0,90% 4%,100% 80%,91% 97%,11% 100%,0 62%);
+    filter:drop-shadow(2px 3px 1px #14141455);
+  }
+  [data-stock=d] .print { font-family:var(--marker); -webkit-text-stroke:8px white; paint-order:stroke fill }
+  [data-stock=e] { --stock:#ffe14d; --cut:polygon(0 0,99% 1%,100% 99%,1% 100%) }
+  [data-stock=e] .glyph { border:2px solid var(--ink) }
+  [data-stock=f] {
+    --stock:rgb(244 226 181 / .76);
+    --cut:polygon(0 7%,100% 1%,95% 18%,100% 35%,94% 53%,100% 78%,96% 94%,0 99%,6% 80%,1% 60%,6% 40%,1% 30%);
+  }
+  [data-stock=f] .print { font-family:var(--marker) }
+  .piece[data-stock=word] { width:auto; rotate:none; scale:none; translate:none; --wait:0ms }
+  [data-stock=word] .print { font:700 .9em/1.55 Marhey,sans-serif }
+  [data-stock=word] .glyph { height:auto }
+  [data-stock=word] .glyph::before,[data-stock=word] .glyph::after {
+    content:attr(data-name); position:absolute; z-index:-1; opacity:.45; color:var(--red); translate:3px 0;
+  }
+  [data-stock=word] .glyph::after { color:#00b3c6; translate:-3px 0 }
+  .halo,.underline { position:absolute; width:100%; left:0; pointer-events:none }
+  .halo { fill:var(--red); opacity:.25; z-index:-1; top:0; height:90% }
+  .underline { bottom:0; height:16px; stroke:var(--red); stroke-width:5; fill:none; stroke-linejoin:bevel; stroke-dasharray:1 }
+  small { font:400 16px/1.5 var(--marker); display:block }
+  small:lang(ar) {
+    color:var(--red); font:700 15px/1.6 Marhey,sans-serif; background:white; border:4px solid white;
+    border-radius:10px; box-shadow:1px 3px var(--shade); rotate:8deg; margin-inline-start:6px;
+  }
+  .peek { position:absolute; bottom:100%; inset-inline-start:10%; width:24%; max-width:76px; overflow:hidden; pointer-events:none }
+  .peek svg { display:block; width:100% }
+  .slice { display:none; position:absolute; inset:0; pointer-events:none; user-select:none }
+  .slice::before { content:attr(data-name) }
+  @media (prefers-reduced-motion:no-preference) {
+    .landed .print,.landed small:lang(ar) { animation:press 230ms ease-out var(--wait,180ms) backwards }
+    .landed .underline path { animation:draw 500ms 350ms backwards }
+    .awake .peek svg { animation:blink 6s steps(2) infinite; transition:translate 120ms }
+    .awake .peek.away svg { translate:0 105% }
+    .cutting .slice {
+      display:grid; text-shadow:3px 0 var(--red),-3px 0 #00b3c6;
+      animation:shred var(--beat) steps(1,end);
+    }
+    .cutting .slice:last-child { animation-delay:calc(var(--beat) / -3); animation-iteration-count:infinite }
+  }
+  @keyframes press { from { opacity:0; transform:scale(1.12) } 76% { transform:scale(.98) } }
+  @keyframes blink { 0%,94%,100% { scale:1 } 96%,98% { scale:1 .07 } }
+  @keyframes shred {
+    0%,100% { clip-path:inset(18% 0 61%); transform:translateX(6px) }
+    33.33% { clip-path:inset(46% 0 39%); transform:translateX(-6px) }
+    66.67% { clip-path:inset(70% 0 9%); transform:translateX(5px) }
+  }
+  @media (max-width:699px) {
+    .name-paper { margin-top:4px; padding:6px 0 2px; font-size:clamp(36px,10.5vw,50px); line-height:1.2 }
+    .lettering { padding-bottom:10px }
+    .underline { height:12px }
+    small { font-size:14px; line-height:1.3 }
+    small:lang(ar) { font-size:13px; border-width:3px }
+  }
+</style>

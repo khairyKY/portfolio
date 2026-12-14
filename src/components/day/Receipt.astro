@@ -1,0 +1,86 @@
+---
+const {ar} = Astro.props
+const items = ar ? [
+  ['المطوّر','أنا لوحدي'],
+  ['الدفع أونلاين','بطاقات ومحافظ'],
+  ['نقرات بحث جوجل','حوالي ١٥ ضعف'],
+  ['المدة','أقل من شهرين'],
+] : [
+  ['Sole engineer','Khairy Shaheen'],
+  ['Payments','Cards & wallets'],
+  ['Google clicks','~15×'],
+  ['Time frame','Under 2 months'],
+]
+---
+<section id="ours">
+  <div class="wrap">
+    <div>
+      <h2 class="h2">{ar?'محلنا إحنا':'Our family shop'}</h2>
+      <p class="lead">{ar?'أنا المسؤول عن تطوير وتشغيل متجر شاهين للإطارات.':"I took over my family's tire store online. I'm its sole engineer."}</p>
+      <span class="stamp" lang="en" data-slam>ACTUALLY SHIPPED</span>
+      <a href="https://shaheentire.com">
+        <img src="/images/shaheen-1200.webp" width="1200" height="650" loading="lazy" alt={ar?'متجر شاهين للإطارات':'Shaheen Tires online store'}/>
+        <bdi>shaheentire.com ↗</bdi>
+      </a>
+    </div>
+    <div class="printer" data-reveal>
+      <div class="slip">
+        <strong>shaheentire.com</strong>
+        <div>{ar?'طنطا، مصر':'TANTA, EGYPT'}</div>
+        <dl>
+          {items.map(([label,value]) => <div><dt>{label}</dt><dd><bdi>{value}</bdi></dd></div>)}
+        </dl>
+        <div class="barcode" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+  .wrap { display: grid; align-items: center; gap: var(--s-12); }
+  @media (min-width: 768px) {
+    .wrap { grid-template-columns: 1fr 1fr; }
+  }
+  .stamp { margin: 24px 0; }
+  .slip:lang(ar) { font-family: var(--font) }
+  .printer { width: min(100%, 360px); justify-self: center; }
+  :global(.js) .printer[data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .printer[data-reveal] {
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 1.6s steps(24);
+    }
+    :global(.js) .printer[data-reveal].in { clip-path: inset(0); }
+  }
+  .slip {
+    background: var(--paper);
+    color: var(--paper-ink);
+    border-radius: var(--r-paper);
+    padding: var(--s-8) var(--s-4);
+    text-align: center;
+    font: var(--t-14)/1.5 var(--mono);
+    mask: linear-gradient(var(--paper) 0 0) top / 100% calc(100% - 7px) no-repeat,
+      conic-gradient(from -45deg at bottom, var(--paper) 90deg, transparent 0) bottom / 16px 8px repeat-x;
+  }
+  strong { font-size: var(--t-20); }
+  dl { margin: var(--s-6) 0; border-top: 1px dashed; padding-top: var(--s-4); }
+  dl div { display: flex; align-items: baseline; gap: var(--s-1); text-align: start; }
+  dl div + div { margin-top: var(--s-2); }
+  dl div::before { content: ''; order: 1; flex: 1 0 var(--s-3); border-bottom: 2px dotted; }
+  dd { order: 2; margin: 0; max-width: 48%; }
+  dl .total { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px dashed; font-weight: 700; }
+  img { width: 100%; margin-bottom: var(--s-6); }
+  .barcode {
+    margin: var(--s-3) auto 0;
+    width: 80%;
+    height: var(--s-12);
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px,
+      currentColor 4px 5px, transparent 5px 7px, currentColor 7px 11px, transparent 11px 14px,
+      currentColor 14px 15px, transparent 15px 16px, currentColor 16px 19px, transparent 19px 23px);
+  }
+</style>

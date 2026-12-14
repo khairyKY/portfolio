@@ -1,0 +1,715 @@
+<script>
+import { grab } from '../../scripts/peel.js'
+
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  const phone = matchMedia('(max-width:699px)')
+  const photo = document.querySelector('.kai')
+  const groups = [...document.querySelectorAll('.scatter')]
+  const pool = [...document.querySelector('#pin-pool').content.children]
+  const byName = new Map(pool.map(p => [p.dataset.name, p]))
+  const shake = document.querySelector('#shake')
+  const random = n => Math.round((Math.random()*2-1)*n)
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+  const mix = items => {
+    const bag = [...items], result = []
+    while (bag.length) result.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0])
+    return result
+  }
+
+  // Curated per-section sticker sets: [names, desktopCount, phoneCount]
+  const sets = [
+    [['latte','toothless-meme','spidey-badge'], 2, 2],
+    [['dice','ace','stop-art'], 2, 0],
+    [['tyre-table','pirelli-table','race-plates'], 2, 1],
+    [['pixel-cat','latte','bmw-m','night-fury','pixel-toothless'], 2, 1],
+    [['bolts','burst','no-risk'], 1, 0],
+    [['spider-punk','hobie','dragon-yinyang'], 1, 0],
+    [['one-last-time','heart-pin','httyd-sail'], 2, 1]
+  ]
+
+  const key = p => 'kai-pin:' + location.pathname + ':' + p.dataset.name
+  const saved = new Map()
+  for (const p of [...pool,photo]) {
+    try {
+      const point = JSON.parse(sessionStorage.getItem(key(p)))
+      if (Number.isFinite(point?.x) && Number.isFinite(point?.y)) saved.set(p,point)
+    } catch {}
+  }
+  function remember(p,point) {
+    if (point) saved.set(p,point)
+    else saved.delete(p)
+    try {
+      if (point) sessionStorage.setItem(key(p),JSON.stringify(point))
+      else sessionStorage.removeItem(key(p))
+    } catch {}
+  }
+
+  function deal() {
+    groups.forEach(g => g.replaceChildren())
+    const dealt = new Set()
+    const isPhone = phone.matches
+    for (const group of groups) {
+      const i = Number(group.dataset.group)
+      const [names, deskCount, phoneCount] = sets[i] || [[], 0, 0]
+      const count = isPhone ? phoneCount : deskCount
+      const candidates = names.map(n => byName.get(n)).filter(p => p && !dealt.has(p))
+      const kept = candidates.filter(p => saved.has(p))
+      const fresh = mix(candidates.filter(p => !saved.has(p)))
+      // Proof pins are all cars. Reserve coffee and cat, then a dragon if needed.
+      const preferred = i === 0 ? 'latte' : i === 3 ? 'pixel-cat' :
+        i === 6 && ![...dealt].some(pin => /toothless|night-fury|dragon/.test(pin.dataset.name)) ? 'httyd-sail' : null
+      const priority = fresh.find(p => p.dataset.name === preferred)
+      if (priority) fresh.unshift(...fresh.splice(fresh.indexOf(priority), 1))
+      const picked = [...kept, ...fresh.slice(0, Math.max(priority ? 1 : 0, count - kept.length))]
+      const order = mix([2, 3, 4])
+      let closingHung = false
+      for (const p of picked) {
+        p.querySelector('img').loading = i ? 'lazy' : 'eager'
+        p.style.setProperty('--order', order.pop() ?? 2)
+        const angle = saved.get(p)?.angle ?? random(10)
+        p.angle = angle
+        p.style.setProperty('--angle', angle + 'deg')
+        const shouldHang = !saved.has(p) && (
+          (i === 0 && p.dataset.name === 'spidey-badge') ||
+          (i === 6 && !closingHung)
+        )
+        if (i === 6 && shouldHang) closingHung = true
+        p.shouldHang = shouldHang
+        p.classList.toggle('hung', shouldHang)
+        p.classList.remove('crowded')
+        p.slotOrder = mix([0,1,2,3,4,5,6,7,8,9,10,11])
+        dealt.add(p)
+        group.append(p)
+      }
+    }
+  }
+
+  // Coordinates refer to the unscaled centre, independent of sway or lift.
+  function centre(p) {
+    const b = p.getBoundingClientRect()
+    return {x:b.left+scrollX+b.width/2,y:b.top+scrollY+b.height/2}
+  }
+  function move(p,x,y) {
+    p.style.translate = x+'px '+y+'px'
+  }
+
+  function pinDims(p, isPhone) {
+    const img = p.querySelector('img')
+    const ratio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'))
+    const factor = saved.get(p)?.factor ?? p.factor ?? 1
+    const scale = clamp(Math.sqrt(ratio), 0.75, 1.35)
+    const base = (isPhone ? 78 : 132) * factor
+    let w = base * scale
+    let h = w / ratio
+    const minLong = isPhone ? 70 : 110
+    const maxLong = isPhone ? 110 : 180
+    let long = Math.max(w, h)
+    if (long < minLong) { w *= minLong / long; h = w / ratio }
+    else if (long > maxLong) { w *= maxLong / long; h = w / ratio }
+    if (isPhone && h > 88) {
+      const nextW = 88 * ratio
+      if (Math.max(nextW, 88) >= 70) { w = nextW; h = 88 }
+    }
+    return { w, h, ratio }
+  }
+
+  const OBSTACLES = [
+    'h1','h2','h3','p','.portrait','.kai','.tag','label','input','.note',
+    'button','a','summary','.demo','.app','.panel','.proof>img','.proof>strong',
+    '.stats>div','.tape','.drawer article','.sheet li','.files','.contacts',
+    '.comic','.peek','.nap','.paw-walk','.employer','.swipe','.spray','.coffee-ring'
+  ].join(',')
+
+  function collectObstacles(section) {
+    const rects = []
+    for (const el of section.querySelectorAll(OBSTACLES)) {
+      if (el.closest('.scatter, template')) continue
+      const r = el.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0) rects.push(r)
+    }
+    return rects
+  }
+
+  function rotatedBox(cx, cy, w, h, deg) {
+    const rad = Math.abs(deg) * Math.PI / 180
+    const bw = w * Math.cos(rad) + h * Math.sin(rad)
+    const bh = w * Math.sin(rad) + h * Math.cos(rad)
+    return { left: cx - bw/2, right: cx + bw/2, top: cy - bh/2, bottom: cy + bh/2 }
+  }
+
+  function overlaps(a, b, pad) {
+    return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad
+  }
+
+  function candidatesFor(i, sec, secRect, isPhone, rtl, vw) {
+    const sx = f => rtl ? secRect.right - f * secRect.width : secRect.left + f * secRect.width
+    const outStart = rtl ? Math.min(vw - 72, secRect.right + 28) : Math.max(72, secRect.left - 28)
+    const outEnd = rtl ? Math.max(72, secRect.left - 28) : Math.min(vw - 72, secRect.right + 28)
+    const q = sel => sec.querySelector(sel)?.getBoundingClientRect()
+
+    if (isPhone) {
+      if (i === 0) {
+        const wa = q('.wa')
+        if (!wa) return []
+        const gy = (wa.bottom + secRect.bottom) / 2
+        return [
+          { x: sx(0.18), y: gy, hang: true },
+          { x: sx(0.82), y: gy, hang: true },
+          { x: sx(0.5), y: gy },
+          { x: sx(0.32), y: gy },
+          { x: sx(0.68), y: gy }
+        ]
+      }
+      if (i === 1) {
+        const h2 = q('h2')
+        const topY = h2 ? (secRect.top + h2.top) / 2 : secRect.top + 56
+        const botY = secRect.bottom - 52
+        return [
+          { x: sx(0.76), y: topY },
+          { x: sx(0.62), y: topY },
+          { x: sx(0.84), y: topY },
+          { x: sx(0.48), y: topY },
+          { x: sx(0.5), y: botY },
+          { x: sx(0.28), y: botY },
+          { x: sx(0.72), y: botY }
+        ]
+      }
+      if (i === 2) {
+        const links = [...sec.querySelectorAll(':scope > a')]
+        const last = (links[links.length - 1] || sec.querySelector(':scope > p'))?.getBoundingClientRect()
+        const gy = last ? (last.bottom + secRect.bottom) / 2 : secRect.bottom - 58
+        return [
+          { x: sx(0.5), y: gy },
+          { x: sx(0.3), y: gy },
+          { x: sx(0.7), y: gy },
+          { x: sx(0.22), y: gy },
+          { x: sx(0.78), y: gy }
+        ]
+      }
+      if (i === 3) {
+        const h2 = q('h2')
+        const cards = [...sec.querySelectorAll('.app')].map(el => el.getBoundingClientRect())
+        const cardBot = cards.length ? Math.max(...cards.map(r => r.bottom)) : secRect.bottom - 110
+        const topY = h2 ? (secRect.top + h2.top) / 2 : secRect.top + 48
+        const botY = (cardBot + secRect.bottom) / 2
+        return [
+          { x: sx(0.24), y: topY },
+          { x: sx(0.5), y: botY },
+          { x: sx(0.3), y: botY },
+          { x: sx(0.7), y: botY },
+          { x: sx(0.76), y: topY },
+          { x: sx(0.22), y: botY },
+          { x: sx(0.78), y: botY }
+        ]
+      }
+      if (i === 6) {
+        const tag = q('.tag')
+        const topY = tag ? tag.top - 64 : secRect.top + 56
+        return [
+          { x: sx(0.8), y: topY, hang: true },
+          { x: sx(0.2), y: topY, hang: true },
+          { x: sx(0.5), y: topY, hang: true },
+          { x: sx(0.68), y: topY, hang: true },
+          { x: sx(0.32), y: topY, hang: true }
+        ]
+      }
+      return []
+    }
+
+    // Desktop candidates: free paper in side gutters, beside headings, gaps between blocks, outside card corners.
+    const gutters = rect => [0.22, 0.5, 0.78].flatMap(f => {
+      const y = rect.top + rect.height * f
+      return [{ x: rect.left / 2, y }, { x: (vw + rect.right) / 2, y }]
+    })
+    if (i === 0) {
+      const pitch = q('.pitch'), wa = q('.wa')
+      const tags = q('.signature')
+      const list = []
+      if (pitch) {
+        const aboveY = Math.max(secRect.top + 96, (secRect.top + pitch.top) / 2)
+        const belowY = (pitch.bottom + secRect.bottom) / 2
+        list.push(
+          { x: rtl ? pitch.right - 105 : pitch.left + 105, y: aboveY, hang: true },
+          { x: rtl ? pitch.left + 130 : pitch.right - 130, y: aboveY, hang: true },
+          { x: outStart, y: secRect.top + 120, hang: true },
+          { x: outEnd, y: secRect.top + 125, hang: true },
+          { x: rtl ? pitch.right - 115 : pitch.left + 115, y: belowY },
+          { x: rtl ? pitch.left + 140 : pitch.right - 140, y: belowY },
+          { x: outStart, y: secRect.bottom - 105 },
+          { x: outEnd, y: secRect.bottom - 105 }
+        )
+      }
+      if (wa) {
+        list.push(
+          { x: wa.left - 110, y: wa.top + wa.height / 2 },
+          { x: wa.right + 110, y: wa.top + wa.height / 2 }
+        )
+      }
+      if (pitch) list.push(...gutters(pitch))
+      if (tags) list.push(...gutters(tags))
+      return list
+    }
+    if (i === 1) {
+      const h2 = q('h2'), comic = q('.comic'), row = q('.demos')
+      const list = []
+      if (h2) {
+        const hy = h2.top + h2.height * 0.55
+        const midY = comic ? (h2.top + comic.bottom) / 2 : hy
+        list.push(
+          { x: h2.left - 120, y: hy },
+          { x: h2.right + 120, y: hy },
+          { x: secRect.left + 90, y: midY },
+          { x: secRect.right - 90, y: midY },
+          { x: sx(0.88), y: secRect.top + 98 },
+          { x: sx(0.12), y: secRect.top + 98 }
+        )
+      }
+      if (row) {
+        list.push(...gutters(row))
+        list.push(
+          { x: Math.max(76, secRect.left - 18), y: row.top + row.height * 0.25 },
+          { x: Math.min(vw - 76, secRect.right + 18), y: row.top + row.height * 0.25 },
+          { x: Math.max(76, secRect.left - 18), y: row.top + row.height * 0.72 },
+          { x: Math.min(vw - 76, secRect.right + 18), y: row.top + row.height * 0.72 }
+        )
+      }
+      return list
+    }
+    if (i === 2) {
+      const h2 = q('h2'), img = q('.proof > img'), stats = q('.stats')
+      const list = []
+      if (h2) {
+        list.push(
+          { x: secRect.left + 95, y: h2.top + h2.height * 0.55 },
+          { x: secRect.right - 95, y: h2.top + h2.height * 0.55 }
+        )
+      }
+      if (img) {
+        const lx = Math.max(82, img.left - 102)
+        const rx = Math.min(vw - 82, img.right + 102)
+        list.push(
+          { x: lx, y: img.top + img.height * 0.28 },
+          { x: rx, y: img.top + img.height * 0.28 },
+          { x: lx, y: img.top + img.height * 0.72 },
+          { x: rx, y: img.top + img.height * 0.72 }
+        )
+      }
+      if (stats) {
+        list.push(
+          { x: secRect.left + 115, y: stats.top + stats.height * 0.6 },
+          { x: secRect.right - 115, y: stats.top + stats.height * 0.6 }
+        )
+      }
+      list.push(
+        { x: secRect.left + 135, y: secRect.bottom - 75 },
+        { x: secRect.right - 135, y: secRect.bottom - 75 }
+      )
+      return list
+    }
+    if (i === 3) {
+      const h2 = q('h2'), comic = q('.comic')
+      const cards = [...sec.querySelectorAll('.app')].map(el => el.getBoundingClientRect())
+      const list = []
+      if (h2) {
+        const midY = comic ? (h2.top + comic.bottom) / 2 : h2.top + h2.height * 0.55
+        list.push(
+          { x: secRect.left + 105, y: midY },
+          { x: secRect.right - 105, y: midY },
+          { x: h2.left - 115, y: h2.top + h2.height * 0.55 },
+          { x: h2.right + 115, y: h2.top + h2.height * 0.55 }
+        )
+      }
+      if (cards.length) {
+        list.push(...gutters({
+          left: Math.min(...cards.map(r => r.left)),
+          right: Math.max(...cards.map(r => r.right)),
+          top: cards[0].top, height: cards[0].height
+        }))
+      }
+      if (cards[3]) {
+        const c = cards[3]
+        list.push(
+          { x: Math.max(92, (secRect.left + c.left) / 2), y: c.top + c.height * 0.5 },
+          { x: Math.min(vw - 92, (c.right + secRect.right) / 2), y: c.top + c.height * 0.5 },
+          { x: secRect.left + 125, y: c.top + c.height * 0.48 },
+          { x: secRect.right - 125, y: c.top + c.height * 0.48 }
+        )
+      }
+      list.push(
+        { x: sx(0.12), y: secRect.top + 96 },
+        { x: sx(0.88), y: secRect.top + 96 }
+      )
+      return list
+    }
+    if (i === 4) {
+      const h2 = q('h2'), drawer = q('.drawer')
+      const list = []
+      if (h2) {
+        const hy = h2.top + h2.height * 0.55
+        list.push(
+          { x: sx(0.66), y: hy },
+          { x: sx(0.88), y: hy },
+          { x: rtl ? h2.left - 120 : h2.right + 120, y: hy },
+          { x: sx(0.76), y: hy + 10 },
+          { x: sx(0.92), y: secRect.top + 86 }
+        )
+      }
+      if (drawer) {
+        list.push(
+          { x: outEnd, y: drawer.top + 95 },
+          { x: outEnd, y: drawer.bottom - 95 },
+          { x: outStart, y: drawer.bottom - 95 }
+        )
+      }
+      return list
+    }
+    if (i === 5) {
+      const head = q('h2') || q('summary')
+      const ul = q('.sheet ul'), files = q('.files')
+      const list = []
+      if (head && head.height > 0) {
+        const hy = head.top + head.height * 0.55
+        list.push(
+          { x: sx(0.66), y: hy },
+          { x: sx(0.88), y: hy },
+          { x: rtl ? head.left - 125 : head.right + 125, y: hy },
+          { x: sx(0.78), y: hy }
+        )
+      }
+      if (ul && ul.height > 100) {
+        list.push({ x: sx(0.75), y: ul.bottom - 52 })
+      }
+      if (files && files.height > 0) {
+        list.push(
+          { x: secRect.left + 86, y: files.top + files.height * 0.5 },
+          { x: secRect.right - 86, y: files.top + files.height * 0.5 }
+        )
+      }
+      list.push(
+        { x: outEnd, y: secRect.top + secRect.height * 0.48 },
+        { x: outStart, y: secRect.top + secRect.height * 0.55 }
+      )
+      return list
+    }
+    if (i === 6) {
+      const tag = q('.tag'), wa = q('.wa'), contacts = q('.contacts')
+      const list = []
+      if (tag) {
+        const topY = Math.max(secRect.top + 88, (secRect.top + tag.top) / 2)
+        list.push(...gutters(tag))
+        list.push(
+          { x: secRect.left + 135, y: topY, hang: true },
+          { x: secRect.right - 135, y: topY, hang: true },
+          { x: secRect.left + 76, y: topY + 6, hang: true },
+          { x: secRect.right - 76, y: topY + 6, hang: true }
+        )
+      }
+      if (wa && tag && contacts) {
+        const midY = (tag.bottom + contacts.top) / 2
+        list.push(
+          { x: Math.max(92, (secRect.left + wa.left) / 2), y: midY },
+          { x: Math.min(vw - 92, (wa.right + secRect.right) / 2), y: midY },
+          { x: secRect.left + 110, y: wa.top + wa.height * 0.5 },
+          { x: secRect.right - 110, y: wa.top + wa.height * 0.5 }
+        )
+      }
+      if (tag) {
+        list.push(
+          { x: outStart, y: tag.top + tag.height * 0.5 },
+          { x: outEnd, y: tag.top + tag.height * 0.5 }
+        )
+      }
+      return list
+    }
+    return []
+  }
+
+  function layout() {
+    const portrait = photo.parentElement.getBoundingClientRect()
+    const rtl = document.documentElement.dir === 'rtl'
+    const isPhone = phone.matches
+    const vw = document.documentElement.clientWidth
+    const pad = 8
+
+    for (const group of groups) {
+      if (!group.children.length) continue
+      const i = Number(group.dataset.group)
+      const sec = group.parentElement
+      const secRect = sec.getBoundingClientRect()
+      const obstacles = collectObstacles(sec)
+      const placed = []
+      const baseCands = candidatesFor(i, sec, secRect, isPhone, rtl, vw)
+      const pins = [...group.children].sort((a, b) =>
+        Number(b.shouldHang) - Number(a.shouldHang)
+      )
+
+      for (const p of pins) {
+        if (p.classList.contains('lift')) continue
+        let { w, h } = pinDims(p, isPhone)
+        if (saved.has(p)) {
+          p.style.setProperty('--size', w + 'px')
+          p.classList.remove('crowded')
+          if (!p.style.getPropertyValue('--x')) {
+            p.style.setProperty('--x', '0px')
+            p.style.setProperty('--y', '0px')
+          }
+          continue
+        }
+
+        const deg = p.angle ?? 0
+        const hung = p.shouldHang
+        const ordered = (p.slotOrder || []).map(idx => baseCands[idx]).filter(Boolean)
+        for (const c of baseCands) if (!ordered.includes(c)) ordered.push(c)
+        if (hung) ordered.sort((a, b) => (b.hang ? 1 : 0) - (a.hang ? 1 : 0))
+
+        const jx = isPhone ? Math.round((p.jx || 0) * 0.4) : (p.jx || 0)
+        const jy = isPhone ? Math.round((p.jy || 0) * 0.3) : (p.jy || 0)
+        let chosen = null
+
+        const fits = (cx, cy, hang) => {
+          const box = rotatedBox(cx, cy, w, h, Math.abs(deg) + (hang ? 2 : 0))
+          if (box.left < 8 || box.right > vw - 8) return null
+          if (box.top < secRect.top + 4 || box.bottom > secRect.bottom - 4) return null
+          for (const r of obstacles) if (overlaps(box, r, pad)) return null
+          for (const r of placed) if (overlaps(box, r, pad)) return null
+          let thread = 0
+          if (hang) {
+            const topGap = Math.round(cy - h / 2 - secRect.top)
+            if (topGap < 64) return null
+            const desired = Math.min(topGap - 4, 120)
+            const clearStrand = len => {
+              const strand = { left: cx - 16, right: cx + 16, top: cy - h / 2 - len, bottom: cy - h / 2 }
+              for (const r of [...obstacles, ...placed]) if (overlaps(strand, r, pad)) return false
+              return true
+            }
+            if (clearStrand(desired)) thread = desired
+            else if (clearStrand(60)) thread = 60
+            else return null
+          }
+          return { box, thread }
+        }
+
+        // Try the smallest die-cut size before giving up on a narrow gutter.
+        const minLong = isPhone ? 70 : 110
+        for (const scale of [1, minLong / Math.max(w, h)]) {
+          w *= scale
+          h *= scale
+          for (const hang of hung ? [true, false] : [false]) {
+            for (const c of ordered) {
+              const jHit = fits(c.x + jx, c.y + jy, hang)
+              if (jHit) { chosen = { x: c.x + jx, y: c.y + jy, ...jHit }; break }
+              const bHit = fits(c.x, c.y, hang)
+              if (bHit) { chosen = { x: c.x, y: c.y, ...bHit }; break }
+            }
+            if (chosen) break
+          }
+          if (chosen) break
+        }
+
+        if (chosen) {
+          p.style.setProperty('--size', w + 'px')
+          p.classList.remove('crowded')
+          p.style.setProperty('--x', Math.round(chosen.x - secRect.left) + 'px')
+          p.style.setProperty('--y', Math.round(chosen.y - secRect.top) + 'px')
+          p.classList.toggle('hung', chosen.thread > 0)
+          if (chosen.thread) {
+            p.style.setProperty('--thread', chosen.thread + 'px')
+            placed.push({ left: chosen.x - 16, right: chosen.x + 16, top: chosen.y - h/2 - chosen.thread, bottom: chosen.y })
+          }
+          placed.push(chosen.box)
+        } else {
+          p.classList.add('crowded')
+        }
+      }
+    }
+
+    const knot = document.querySelector('header').getBoundingClientRect().bottom + 8
+    photo.style.setProperty('--thread', (innerWidth >= 1024 ? Math.max(0, portrait.top - knot) : 18) + 'px')
+    for (const [p, point] of saved) {
+      if (!p.isConnected || p.classList.contains('lift')) continue
+      p.classList.remove('crowded', 'hung')
+      p.classList.add('free')
+      // Override the initial CSS centering before measuring the translation origin.
+      move(p, 0, 0)
+      const origin = centre(p)
+      move(p, point.x - origin.x, point.y - origin.y)
+    }
+  }
+
+  let raf = 0
+  function scheduleLayout() {
+    if (raf) return
+    raf = requestAnimationFrame(() => { raf = 0; layout() })
+  }
+
+  let cancelDrag, currentGrab, dragging = false, quietUntil = 0
+  function shuffle() {
+    cancelDrag?.()
+    currentGrab?.cancel()
+    for (const p of [photo, ...pool]) {
+      p.getAnimations().forEach(a => a.cancel())
+      p.classList.remove('peeled', 'free', 'lift', 'crowded')
+      p.style.translate = ''
+      p.factor = 1 + random(8) / 100
+      p.jx = random(20)
+      p.jy = random(20)
+    }
+    photo.classList.add('hung')
+    deal()
+    layout()
+    if (!still.matches) for (const p of pool) {
+      if (p.isConnected && !saved.has(p) && !p.classList.contains('crowded'))
+        p.animate({transform:['scale(1.06)','scale(1)'],opacity:[0,1]},180)
+    }
+  }
+
+  shake.hidden = false
+  shake.onclick = () => {
+    for (const p of [...pool, photo]) remember(p, null)
+    shuffle()
+  }
+  shuffle()
+  phone.addEventListener('change', shuffle)
+  window.addEventListener('resize', scheduleLayout)
+  document.querySelectorAll('#shop, #signature').forEach(field => field.addEventListener('input', scheduleLayout))
+  if (document.fonts?.ready) document.fonts.ready.then(scheduleLayout)
+  const observer = new ResizeObserver(scheduleLayout)
+  observer.observe(document.body)
+  for (const group of groups) observer.observe(group.parentElement)
+  const fold = document.querySelector('.archive-fold')
+  if (fold) fold.addEventListener('toggle', scheduleLayout)
+
+  let resetPhoto
+  function glitch(touch = false) {
+    clearTimeout(resetPhoto)
+    photo.classList.remove('glitch')
+    void photo.offsetWidth
+    photo.classList.add('glitch')
+    if (touch) resetPhoto = setTimeout(() => photo.classList.remove('glitch'), 400)
+  }
+  photo.onpointerenter = e => { if (e.pointerType === 'mouse') glitch() }
+  photo.onpointerleave = e => { if (e.pointerType === 'mouse') photo.classList.remove('glitch') }
+  for (const p of [photo, ...pool]) {
+    let drag, last = -Infinity
+    p.onpointerdown = e => {
+      if (e.button || !e.isPrimary || dragging) return
+      p.setPointerCapture(e.pointerId)
+      dragging = true
+      cancelDrag = () => {
+        drag = null
+        dragging = false
+        cancelDrag = null
+        if (p.hasPointerCapture(e.pointerId)) p.releasePointerCapture(e.pointerId)
+      }
+      if (p !== photo) {
+        p.getAnimations().forEach(a => a.cancel())
+        currentGrab = grab(p,e)
+      }
+      const [tx, ty = 0] = p.style.translate ? p.style.translate.split(' ').map(parseFloat) :
+        p === photo ? [0, 0] : [-p.offsetWidth / 2, -p.offsetHeight / 2]
+      drag = { x: e.pageX, y: e.pageY, tx, ty, id:e.pointerId, peel:p === photo ? null : currentGrab, previous:e.pageX }
+    }
+    p.onpointermove = e => {
+      if (!drag || !p.hasPointerCapture(e.pointerId)) return
+      const dx = e.pageX - drag.x, dy = e.pageY - drag.y
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return
+      drag.moved = true
+      drag.peel?.move(e)
+      p.classList.remove('hung', 'crowded')
+      p.classList.add('lift', 'free')
+      if (p === photo) p.style.setProperty('--lean', (still.matches ? 0 : Math.sign(e.pageX - drag.previous) * 4) + 'deg')
+      drag.previous = e.pageX
+      move(p, drag.tx + dx, drag.ty + dy)
+    }
+    p.onpointercancel = p.onpointerup = p.onlostpointercapture = e => {
+      if (!drag || drag.id !== e.pointerId) return
+      dragging = false
+      if (drag.moved) {
+        quietUntil = Math.max(quietUntil, performance.now() + 300)
+        last = -Infinity
+        p.classList.remove('lift')
+        if (e.type === 'pointerup') move(p, drag.tx + e.pageX - drag.x, drag.ty + e.pageY - drag.y)
+        remember(p, { ...centre(p), angle: parseFloat(p.style.getPropertyValue('--angle')), factor: saved.get(p)?.factor ?? p.factor })
+        if (p === photo && !still.matches) p.animate({transform:['scale(1.06)','scale(.98)','scale(1)']},{duration:180,easing:'ease-out'})
+      } else if (e.type === 'pointerup' && e.timeStamp - last < 370) {
+        last = -Infinity
+        drag.peel?.cancel()
+        drag.peel = null
+        remember(p, null)
+        p.classList.remove('hung')
+        if (still.matches) p.classList.add('peeled')
+        else p.animate({transform:['none','translate(45px,-110px) rotate(38deg)'],opacity:[1,0]},320).onfinish = () => p.classList.add('peeled')
+      } else if (e.type === 'pointerup') {
+        last = e.timeStamp
+        if (p === photo && e.pointerType !== 'mouse') glitch(true)
+      }
+      drag.peel?.release()
+      drag = null
+      cancelDrag = null
+    }
+  }
+
+  const shots = []
+  const stamps = [...document.querySelector('#ink-stamps').content.children]
+  let previousStamp, direction = -.5
+  document.addEventListener('pointermove', e => {
+    if (e.movementX || e.movementY) direction = Math.atan2(e.movementY,e.movementX)
+  })
+  const words = ['THWIP!', 'THWP', 'THWIP-THWIP', 'TH-WIP!']
+  document.addEventListener('click', e => {
+    const now = performance.now()
+    if (dragging || now < quietUntil || !e.detail || document.body.classList.contains('drawing')) return
+    if (!e.target.matches('html,body,main,section,footer,.signature,.portrait,.pitch,.row,.stats,.drawer,.steps')) return
+    if (e.target.closest('.pin,article,dialog') || Math.random() >= .5) return
+    // The comic caption lets pointer events through to the portrait.
+    if (e.target.matches('.portrait')) {
+      const r = document.querySelector('.comic').getBoundingClientRect()
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return
+    }
+    quietUntil = now + 2500
+    const x = e.clientX, y = e.clientY
+    const icon = mix(stamps.filter(s => s !== previousStamp))[0]
+    previousStamp = icon
+    const kind = icon.dataset.mark
+    const shot = document.createElement('div')
+    shot.className = 'thwip ' + kind
+    shot.setAttribute('aria-hidden', 'true')
+    shot.style.setProperty('--splat', (kind === 'web' ? 40 : 88) + random(10) + 'px')
+    shot.style.left = x + 'px'
+    shot.style.top = y + 'px'
+    shot.dir = 'ltr'
+    if (kind === 'paw') {
+      shot.style.rotate = direction + 'rad'
+      for (let i=0;i<3;i++) {
+        const paw = icon.cloneNode(true)
+        paw.style.left = i*36+'%'
+        paw.style.top = (i%2 ? 47 : 26)+'%'
+        paw.style.animationDelay = i*100+'ms'
+        shot.append(paw)
+      }
+    } else {
+      const svg = icon.cloneNode(true)
+      shot.append(svg)
+      if (kind === 'web') {
+        const word = document.createElement('b')
+        word.textContent = words[Math.floor(Math.random()*words.length)]
+        shot.append(word)
+        if (!still.matches) {
+          const thread = document.createElementNS(svg.namespaceURI,'line')
+          const angle = Math.random()*Math.PI*2
+          const length = Math.hypot(innerWidth,innerHeight)*2
+          thread.setAttribute('x1',Math.cos(angle)*length)
+          thread.setAttribute('y1',Math.sin(angle)*length)
+          thread.setAttribute('pathLength','1')
+          svg.append(thread)
+        }
+      } else shot.style.rotate = (kind === 'tread' ? -20 : 0)+random(12)+'deg'
+    }
+    document.body.append(shot)
+    shots.push(shot)
+    if (shots.length > 3) shots.shift().remove()
+    setTimeout(() => shot.remove(), 2500)
+  })
+})()
+</script>

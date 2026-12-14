@@ -1,0 +1,497 @@
+---
+import '../styles/zine.css'
+import Name from '../components/zine/Name.astro'
+import Scatter from '../components/zine/Scatter.astro'
+import Street from '../components/zine/Street.astro'
+import Doodle from '../components/zine/Doodle.astro'
+import Edit from '../components/zine/Edit.astro'
+import { moments } from '../data/day'
+import { demos, projects, contact } from '../data/freelance'
+
+interface Props { lang: 'ar' | 'en'; category?: string }
+const { lang, category } = Astro.props
+const ar = lang === 'ar'
+function t<T>(arabic: T, english: T) { return ar ? arabic : english }
+const path = (arabic: boolean, key?: string) => (arabic ? '/' : '/en/') + (key ? 'for/' + key + '/' : '')
+const absolute = (url: string) => new URL(url, Astro.site).href
+const wa = (message: string) => contact.waUrl + '?text=' + encodeURIComponent(message)
+const general = wa(t('أهلاً يا خيري، شفت موقعك وعايز أعمل موقع لشغلي.', "Hi Khairy, I saw your website and I'd like a site for my business."))
+const examples = demos.map(d => ({
+    ...d, name: t(d.nameAr, d.nameEn), type: t(d.categoryAr, d.categoryEn),
+    line: t(d.lineAr, d.lineEn), benefits: t(d.benefitsAr, d.benefitsEn),
+    chat: wa(t(`أهلاً يا خيري، شفت نموذج ${d.nameAr} (${d.categoryAr}) على موقعك، وعايز أعمل موقع زيه لشغلي.`,
+    `Hi Khairy, I saw the ${d.nameEn} design on your site. I'd like a similar website for my ${d.categoryEn.toLowerCase()} business.`)),
+}))
+const active = examples.find(d => d.category === category) ?? examples[0]
+const ordered = category ? [active, ...examples.filter(d => d !== active)] : examples
+const owner = t('خيري شاهين', 'Khairy Shaheen')
+const question = t('موقع شبه محلّك،', 'A website that looks like your shop,')
+const answer = t('مش شكل جاهز.', 'not a template.')
+const intro = t('أنا خيري شاهين من طنطا، بصمّم مواقع تخلّي زباينك يطلبوا ويحجزوا حتى بعد ما تقفل.',
+  "I'm Khairy Shaheen from Tanta. I design websites that take orders and bookings even after you close.")
+const titles: Record<string,string> = {
+  cafe: 'موقع للكافيه بتاعك', sweets: 'موقع لمحل الحلويات بتاعك', restaurant: 'موقع لمطعمك',
+  gym: 'موقع للجيم بتاعك', store: 'موقع لمحلّك', venue: 'موقع لقاعة الأفراح بتاعتك', b2b: 'موقع لشركتك',
+}
+const title = (category ? t(titles[category], active.type + ' website design') : question + ' ' + answer) + ' | ' + owner
+const description = answer + ' ' + (category ? active.line + ' ' : '') + intro
+const chatLabel = t('ابعتلي على واتساب', 'Send it to me on WhatsApp')
+const ask = t('واسم محلّك إيه؟', "And your shop's name?")
+const demoLabel = t('نموذج للعرض', 'Demo')
+const apps: Record<string,string[]> = {
+  sukoon: ['بشوف السكر والإنسولين في شاشة واحدة.', 'My glucose and insulin on one screen.'],
+  'kais-flow': ['بنظّم يومي حتى من غير نت.', 'I plan my day offline.'],
+  sotto: ['بتكلّم والكمبيوتر يكتب ورايا.', 'I talk and it types in any app.'],
+  shaheen: ['ضفت الدفع بالكارت والمحافظ الإلكترونية.', 'I added card and wallet payments.'],
+  timepiece: ['ساعة بتتحرك ترس ترس، شغّالة على الإنترنت.', 'A watch I built gear by gear.'],
+}
+const EAND_SVG = `<svg viewBox="0 0 186 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M157.553 94.256C164.028 82.7057 167.896 69.6891 169.247 57.0622H149.239C148.755 64.8923 147.21 72.8206 144.599 79.8685C141.988 86.8183 138.605 92.9833 134.256 98.1725C127.78 105.806 119.37 110.701 109.899 110.701C98.6861 110.701 90.9537 105.806 87.9581 97.6846H66.4995C63.0195 106.103 54.8053 110.41 44.4622 110.41C33.056 110.41 21.3618 102.089 20.1049 85.1558H87.0888C88.8274 76.8351 95.3057 70.5721 105.84 66.5575C105.84 66.5575 115.602 62.9355 125.269 58.7274C138.608 52.4644 148.66 41.3038 148.66 27.1125C148.66 6.94982 131.648 0 116.28 0C96.8506 0 82.5457 10.2776 82.5457 26.72C82.5457 36.4089 87.7643 45.5118 95.3999 54.6147C91.3412 56.0837 87.4737 57.9425 83.8968 60.2918C77.7119 42.9663 63.5012 31.8084 44.0746 31.8084C18.4604 31.8084 0 51.287 0 78.6911C0 106.095 16.528 127.043 45.4284 127.043C58.6702 127.043 68.7226 122.148 75.6826 115.296C82.7395 122.636 93.3706 127.043 106.419 127.043C122.465 127.043 135.513 120.584 145.565 110.6L158.419 124.792H185.678L157.553 94.256ZM116.28 15.3659C123.625 15.3659 129.619 19.574 129.619 27.8947C129.619 35.5286 125.075 42.969 114.926 47.5695L114.732 47.3733C108.739 40.914 103.038 33.4736 103.038 26.4284C103.135 19.3805 109.32 15.3659 116.28 15.3659ZM43.8835 47.6649C55.5777 47.6649 66.3084 56.2773 66.7902 70.4713H20.008C21.6524 53.2439 34.5066 47.6649 43.8835 47.6649Z"/></svg>`;
+const personal = moments.filter(m => m.id !== 'shaheen')
+const steps = ar
+  ? ['ابعتلي اسم محلّك وصور شغلك على واتساب.', 'أعملك شكل الموقع وتجرّبه على موبايلك.', 'يعجبك؟ نطلّعه، وزباينك يطلبوا منك على طول.']
+  : ['Send me your shop name and some photos on WhatsApp.', 'I make a first version you can try on your phone.', 'Like it? We put it online and customers order from you.']
+const jobs = [
+  ['e& (Etisalat)', t('أغسطس ٢٠٢٦ - سبتمبر ٢٠٢٦', 'Aug 2026 - Sep 2026'), t('متدرّب تصميم مواقع وتطبيقات','UI and UX Design Intern'),
+    t('راجعت الموقع وسجّلت ٢٦ ملاحظة وصمّمت الصفحة الرئيسية من جديد.', 'I logged 26 issues and redesigned the homepage in Figma.')],
+  ['Shaheen for Import & Export', t('من أغسطس ٢٠٢٢ لحد دلوقتي', 'Aug 2022 - Present'), t('من البيع في المحل لمسؤول التقنية','Sales → Operations → Technical Lead'),
+    t('بدأت في المبيعات واستلمت موقع العيلة في مايو ٢٠٢٦.', 'I started in sales and took over our family store’s website in May 2026.')],
+  ['Optima Professional Services', t('٢١ يونيو - ٢ يوليو ٢٠٢٦', '21 Jun - 2 Jul 2026'), t('متدرّب أمن معلومات','Cybersecurity Intern'),
+    t('اتدرّبت على تأمين الشبكات وحماية البيانات.', 'I designed secure networks in the lab.')],
+  ['PC Building Store', t('يونيو ٢٠١٩ - أغسطس ٢٠٢٢', 'Jun 2019 - Aug 2022'), t('مساعد فني','Technical Assistant'),
+    t('جمّعت وظبّطت أكتر من ٤٠ جهاز كمبيوتر.', 'I built and configured over 40 custom PCs.')],
+]
+// Short versions of lineAr and lineEn, edited to fit the sheet.
+const captions: Record<string,string> = {
+  'shaheen-ecommerce': t('موقع محل الكاوتش بتاع عيلتي، بطوّره وبشغّله بنفسي', "My family's online tire store"),
+  sotto: t('برنامج بيحوّل كلامك لكتابة على الكمبيوتر', 'Offline typing with your voice'),
+  sukoon: t('تطبيق أندرويد لمتابعة قياس السكر', 'Blood sugar readings at a glance'),
+  'kais-flow': t('منظّم يومي للمهام والمواعيد والمذكرات', 'The planner I use every day'),
+  'customer-ordering-system': t('موقع بيع تجريبي فيه دفع وتحكّم في الطلبات', 'Online store with checkout and dashboard'),
+  'scentura-erp': t('٢٣ شاشة لإدارة شركة عطور', '23 screens for a perfume company'),
+  'mrl-eye-classification': t('برنامج بيعرف لو اللي قدامه بينعس من حركة عينه', 'A webcam that detects drowsiness'),
+  'bellissimo-coffee-shop': t('تصميم لموقع كافيه ألوانه بتتغير بين الصبح والليل', 'Coffee shop lighting that follows daylight'),
+  'study-guides': t('مذكرات مجانية لطلبة حاسبات', 'Free offline computer science guides'),
+  'hospital-management-system': t('برنامج لإدارة مواعيد العيادة والفواتير', 'Clinic appointments and billing on desktop'),
+  'arduino-robotics': t('روبوتات بتحل متاهات وتمشي ورا النور وتتحكم فيها بالموبايل', 'Three robots, three different challenges'),
+}
+const downloads = ['CV','Resume_SWE','Resume_AI_ML','Resume_IT_Ops']
+const chat = category ? active.chat : general
+const external = { target: '_blank', rel: 'noopener' }
+---
+<!doctype html>
+<html lang={lang} dir={ar ? 'rtl' : 'ltr'} >
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={absolute(path(ar, category))} />
+  <link rel="alternate" hreflang="ar" href={absolute(path(true, category))} />
+  <link rel="alternate" hreflang="en" href={absolute(path(false, category))} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={absolute(path(ar, category))} />
+  <meta property="og:image" content={absolute(active.og)} />
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="wa" viewBox="0 0 24 24">
+      <path d="M20.8 12A9 9 0 0 1 7.5 20L2 21.6l1.6-5.3A9 9 0 1 1 20.8 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path fill="currentColor" d="M8 6.9q1-.6 1.5.3l1 2.3q.2.5-1 1.6a8 8 0 0 0 3.8 3.4l1.2-1.5q.3-.3.8 0l2.1 1q.5.3.2 1.2c-.7 2.4-3.1 2.3-5.5 1.1C9 14.8 4 9.4 8 6.9"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <a class="tag mini" href={path(ar)} dir="ltr"><span>خيري / KAI</span></a>
+    <a href={path(!ar, category)} lang={t('en','ar')}>{t('English','العربي')}</a>
+    <a class="wa quick" href={chat} {...external}><svg aria-hidden="true"><use href="#wa"/></svg>{t('واتساب','WhatsApp')}</a>
+  </header>
+  <main>
+    <section class="hero">
+      <Scatter ar={ar} group={0} />
+      <div class="pitch">
+        <h1>{ar ? <>موقع <del class="strike">جاهز</del> متفصّل على مقاس محلّك.</> :
+          <>A <del class="strike">ready-made</del> website, cut to fit your shop.</>}
+          <small aria-live="polite"></small>
+        </h1>
+        <p>{t('أنا خيري شاهين من طنطا. بعمل مواقع للمحلات، الزبون يشوف شغلك ويطلب أو يحجز منك على واتساب.', "I'm Khairy Shaheen from Tanta. I make websites for shops: your customers see what you sell, then order or book on WhatsApp.")}</p>
+      </div>
+      <div class="signature">
+        <div class="portrait">
+          <div class="pin kai hung" data-name="kai-cut" aria-hidden="true" style="--angle:-3deg">
+            <svg class="anchor" viewBox="0 0 32 14"><path d="M1 1L16 13V0M16 13L31 1M9 7Q16 4 23 7"/></svg>
+            <div class="swing">
+              <img width="644" height="612" src="/stickers/kai-cut.webp" alt={owner} draggable="false" decoding="async"/>
+              <img width="644" height="612" src="/stickers/kai-halftone.webp" alt="" draggable="false" decoding="async"/>
+            </div>
+          </div>
+          <span class="comic plate"><b>{t("مصر   طنطا","EGYPT   TANTA")}</b>{t('ده أنا، خيري من طنطا',"That's me. Khairy, from Tanta.")}</span>
+        </div>
+        <Name ar={ar} />
+        <label class="tag slap">{ask}
+          <input id="shop" dir="auto" aria-label={ask} maxlength="32" autocomplete="off" placeholder={t('حصيرة كوفي','Hasira Coffee')} />
+        </label>
+        <span class="note">{t('اكتب اسم محلّك هنا','write your shop here')}
+          <svg viewBox="0 0 76 80" aria-hidden="true">
+            <path pathLength="1" d="M6 75 Q70 76 46 6 L32 28 M46 6 L66 21"/>
+          </svg>
+        </span>
+        <a class="wa" href={chat} {...external}><svg aria-hidden="true"><use href="#wa"/></svg>{chatLabel}</a>
+      </div>
+    </section>
+
+    <section id="demos">
+      <Scatter ar={ar} group={1} />
+      <h2>{ar ? 'اختار نوع محلّك وشوف موقعه' : <>Pick your <Edit words={['template','shop']} /> type</>}</h2>
+      <p class="comic">{t('اضغط على أي نموذج وشوفه على الكمبيوتر والموبايل.', 'TAP ANY DEMO TO SEE IT ON DESKTOP AND PHONE.')}</p>
+      <nav aria-label={t('نوع المحل','Shop type')}>
+        {examples.map(d => <a class="tape" href={path(ar,d.category)+'#demos'} aria-current={category === d.category ? 'page' : undefined}>{d.type}</a>)}
+      </nav>
+      <p class="swipe">{t('اسحب ←','swipe →')}</p>
+      <div class="row demos">
+        {ordered.map((d,i) => (
+          <article class="sticker demo slap" style={`--r:${[-2,2.5,-1.5,2,-2.5,1.5,-2][i]}deg;--delay:${i%3*80}ms`} aria-current={category === d.category ? 'true' : undefined}>
+            {[0,3,5].includes(i) && <i class="mask" aria-hidden="true" />}
+            <button class="open" aria-haspopup="dialog">
+              <img loading="lazy" width="960" height="600" src={d.desktop} alt="" />
+              <span class="demo-foot"><b>{d.name} / {d.type}</b><small>{demoLabel}</small></span>
+            </button>
+            <button class="phone" aria-pressed="false" aria-label={t('كبّر صورة الموبايل','Zoom phone preview')+' '+d.name}>
+              <img loading="lazy" width="390" height="844" src={d.phone} alt="" />
+            </button>
+            <template>
+              <small>{demoLabel} / {d.type}</small>
+              <h3 id="demo-name">{d.name}</h3>
+              <div class="screens">
+                <img loading="lazy" width="960" height="600" src={d.desktop} alt={d.name + t(' على الكمبيوتر',' on desktop')} />
+                <img loading="lazy" width="390" height="844" src={d.phone} alt={d.name + t(' على الموبايل',' on mobile')} />
+              </div>
+              <p>{d.line}</p>
+              <a class="wa" href={d.chat} {...external}><svg aria-hidden="true"><use href="#wa"/></svg>{chatLabel}</a>
+            </template>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="steps">
+      <h2>{t('بنشتغل إزاي؟', 'How it works')}</h2>
+      <ol class="panels">
+        {steps.map((text, i) => (
+          <li class="panel slap" style={`--r:${[-1.8, 1.4, -0.6][i]}deg;--delay:${i * 90}ms`}>
+            <b aria-hidden="true" dir="ltr">0{i + 1}</b>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+      <p>{t('ابعتلي اسم محلّك بس، والباقي عليّا.', "Just send me your shop name, I'll handle the rest.")}</p>
+      <a class="wa" href={chat} {...external}><svg aria-hidden="true"><use href="#wa"/></svg>{chatLabel}</a>
+    </section>
+
+    <section class="proof">
+      <Scatter ar={ar} group={2} />
+      <svg class="skid" aria-hidden="true" width="100%" height="84">
+        <defs>
+          <pattern id="shaheen-tread" width="32" height="84" patternUnits="userSpaceOnUse">
+            <path d="M2 0h21l8 15H10ZM1 18h19l11 20H12ZM12 46h19L20 66H1ZM10 69h21L23 84H2Z"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="84" fill="url(#shaheen-tread)"/>
+      </svg>
+      <h2>{t('موقع حقيقي شغّال:','A real site, live today:')}<br/>{t('محل عيلتي.',"my family's shop.")}</h2>
+      <p class="comic">{t('ده محل عيلتي في طنطا، وأنا اللي ماسك موقعه.', "MY FAMILY'S SHOP IN TANTA. I RUN ITS WEBSITE.")}</p>
+      <strong class="brand"><img src="/images/shaheen-logo.svg" width="119" height="20" alt={t('شاهين للإطارات','Shaheen Tires')} decoding="async"/></strong>
+      <img loading="lazy" width="1200" height="650" src="/images/shaheen-1200.webp" alt={t('موقع شاهين للإطارات','Shaheen Tires storefront')} />
+      <div class="stats">
+        <div class="slap"><b dir="ltr">24/7</b>{t('طلب ودفع أونلاين','online orders and payments')}</div>
+        <div class="slap"><b dir="ltr">15x</b>{t('زيارات أكتر من جوجل','more Google search clicks')}</div>
+      </div>
+      <p>{t('الزيادة دي حصلت في أقل من شهرين.', 'That jump in clicks took under two months.')}</p>
+      <a href="https://shaheentire.com" {...external}>shaheentire.com</a> / <a href="/project/shaheen-ecommerce">{t('شوف عملته إزاي','How I built it')}</a>
+    </section>
+
+    <section class="personal">
+      <Scatter ar={ar} group={3} />
+      <h2>{t('حاجات عملتها لنفسي','Things I made for myself')}</h2>
+      <p class="comic">{t('عربيات، قهوة، قطط، وبرمجة.', 'CARS, COFFEE, CATS AND CODE.')}</p>
+      <p class="swipe">{t('اسحب ←','swipe →')}</p>
+      <div class="row lid">
+        {personal.map((m,i) => (
+          <article class="sticker app slap" style={`--r:${[2,-1.5,1,-2][i]}deg;--delay:${i*70}ms`}>
+            {i === 1 && <i class="mask" aria-hidden="true" />}
+            {i === personal.length - 1 && <svg class="paw-walk" aria-hidden="true" viewBox="0 0 140 32">
+              {[0,1,2,3,4].map(n => <g transform={`translate(${n*30} ${n%2*10 + 1}) rotate(82 10 10)`}>
+                <path d="M3 16Q9 4 15 16Q17 21 9 19Q1 21 3 16"/>
+                {[2,7,12,17].map(x => <ellipse cx={x} cy={x===2 || x===17 ? 8 : 4} rx="2" ry="3"/>)}
+              </g>)}
+            </svg>}
+            {i === personal.length - 1 && <svg class="nap" aria-hidden="true" viewBox="0 0 80 36">
+              <path d="M8 30Q10 16 9 6L20 13L28 12L36 5L35 16C44 -4 77 2 74 25Q74 36 54 35H20Q9 35 8 30"/>
+              <path stroke="white" stroke-width="1.5" fill="none" d="M14 23q3 4 6 0m5 0q3 4 6 0M58 17q-16 0-19 12"/>
+              <path class="tail" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none" d="M65 30Q80 29 76 17T66 4"/>
+            </svg>}
+            <img src={m.img} loading="lazy" width={i<3?1600:1440} height="900" alt={ar ? m.name : m.alt} draggable="false"/>
+            <h3 dir="ltr">{m.name}</h3>
+            <p>{apps[m.id][ar?0:1]}</p>
+            {m.links.map(link => <a href={link.href} {...(link.external ? external : {})}>{ar ? ({'Case study':'التفاصيل','Visit the store':'افتح الموقع','Open it':'جرّبها'} as Record<string,string>)[link.label] ?? link.label : link.label}</a>)}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="record">
+      <Scatter ar={ar} group={4} />
+      <h2>{t('اشتغلت فين؟','Where I worked')}</h2>
+      <div class="drawer">
+        {jobs.map(([company,date,role,line],i) => <article>
+          <div class="employer" aria-hidden="true" dir="ltr">
+            {i === 0 ? <span set:html={EAND_SVG}/> : i === 1 ?
+              <img src="/images/shaheen-logo.svg" width="64" height="40" alt="" loading="lazy" decoding="async"/> :
+              <b>{i === 2 ? 'OPS' : 'PC'}</b>}
+          </div>
+          <h3 class="tape">
+            <bdi>{role}</bdi>
+            <bdi dir="ltr">{company}</bdi>
+            <bdi dir={ar ? 'rtl' : 'ltr'}>{date}</bdi>
+          </h3>
+          <p>{line}</p>
+        </article>)}
+      </div>
+    </section>
+
+    <section class="archive">
+      <Scatter ar={ar} group={5} />
+      {ar ? (
+        <details class="archive-fold">
+          <summary>
+            <span>كل مشاريعي (١١) والـ CV</span>
+            <i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg></i>
+          </summary>
+          <div class="sheet">
+            <ul>{projects.map((p,i) => <li style={`--tilt:${(Math.random()*1.2-.6).toFixed(2)}deg`}><a href={'/project/'+p.slug}>
+              <b dir="ltr">{String(i+1).padStart(2,'0')}</b>
+              <bdi lang="en">{p.title}</bdi>
+              <span>{captions[p.slug] ?? t(p.lineAr,p.lineEn)}</span>
+            </a></li>)}</ul>
+            <div class="files" dir="ltr">
+              {downloads.map(file => <a download href={`/files/Khairy_Shaheen_${file}.pdf`}>{file.replaceAll('_',' ')}</a>)}
+              <a href={contact.github} {...external}>GitHub</a>
+              <a href={contact.linkedin} {...external}>LinkedIn</a>
+            </div>
+          </div>
+        </details>
+      ) : (
+        <>
+          <h2>All my projects</h2>
+          <div class="sheet">
+            <ul>{projects.map((p,i) => <li style={`--tilt:${(Math.random()*1.2-.6).toFixed(2)}deg`}><a href={'/project/'+p.slug}>
+              <b dir="ltr">{String(i+1).padStart(2,'0')}</b>
+              <bdi lang="en">{p.title}</bdi>
+              <span>{captions[p.slug] ?? t(p.lineAr,p.lineEn)}</span>
+            </a></li>)}</ul>
+            <div class="files" dir="ltr">
+              {downloads.map(file => <a download href={`/files/Khairy_Shaheen_${file}.pdf`}>{file.replaceAll('_',' ')}</a>)}
+              <a href={contact.github} {...external}>GitHub</a>
+              <a href={contact.linkedin} {...external}>LinkedIn</a>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  </main>
+  <footer>
+      <Scatter ar={ar} group={6} />
+    <div class="tag slap">
+      <h2>{ar ? 'يلا نعمل موقع لمحلّك' : <>Let’s build a site <span class="nowrap">for <Edit words={['my','your']}/> shop</span></>}</h2>
+      <input id="signature" dir="auto" aria-label={ask} maxlength="32" autocomplete="off" placeholder={t('اسم محلّك هنا','Your shop here')} />
+    </div>
+    <a class="wa" href={chat} {...external}><svg aria-hidden="true"><use href="#wa"/></svg>{chatLabel}</a>
+    <div class="contacts" dir="ltr">
+      <a href={'mailto:'+contact.email}>{contact.email}</a>
+      <a href={contact.tel}>{contact.phone}</a>
+      <a href={chat} {...external}>WhatsApp {contact.whatsapp}</a>
+      <a href={contact.github} {...external}>GitHub</a>
+      <a href={contact.linkedin} {...external}>LinkedIn</a>
+    </div>
+  </footer>
+  <div class="toybox" role="group" aria-label={t('أدوات الصفحة','Wall toys')}>
+    <button hidden id="shake" type="button" aria-label={t('رجّ الستيكرز','Shake the stickers')}>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <rect x="6" y="6" width="12" height="12" rx="2" transform="rotate(-10 12 12)"/>
+        <path d="M3 8.5Q1.5 12 3 15.5M21 8.5Q22.5 12 21 15.5"/>
+      </svg>
+      <span>{t('رجّ الستيكرز','Shake the stickers')}</span>
+    </button>
+    <button hidden id="draw" type="button" aria-pressed="false" aria-controls="doodle-bar" aria-label={t('ارسم على الصفحة','Draw on the wall')}>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M16.5 3.5l4 4L8 20H4v-4L16.5 3.5Z"/>
+        <path d="M13.5 6.5l4 4"/>
+      </svg>
+      <span>{t('ارسم على الصفحة','Draw on the wall')}</span>
+    </button>
+  </div>
+  <dialog id="viewer" aria-labelledby="demo-name">
+    <form method="dialog"><button aria-label={t('اقفل','Close')}>×</button></form>
+    <div></div>
+  </dialog>
+  <script is:inline>
+    const root = document.documentElement
+    const arabic = root.lang === 'ar'
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const fine = matchMedia('(pointer: fine)')
+    const input = document.querySelector('#shop')
+    const viewer = document.querySelector('#viewer')
+    const examples = arabic ? ['حصيرة كوفي','جيم نبض','زهرة القطايف'] : ['Hasira Coffee','Nabd Gym','Forn w Fahm']
+    let timer, sample = 0
+    function ghost() {
+      clearTimeout(timer)
+      if (document.activeElement === input || input.value) {
+        input.placeholder = ''
+        return
+      }
+      input.placeholder = examples[sample]
+      if (reduced.matches) return
+      sample = (sample + 1) % examples.length
+      timer = setTimeout(ghost, 2200)
+    }
+    const links = [...document.querySelectorAll('a[href^="https://wa.me/"]')]
+    for (const template of document.querySelectorAll('.demo template')) {
+      links.push(template.content.querySelector('a'))
+    }
+    const chats = links.map(a => [a, new URL(a.href).searchParams.get('text')])
+    const signature = document.querySelector('#signature')
+    function personalize() {
+      const name = input.value.trim()
+      document.querySelector('h1 small').textContent = name ? (arabic ? 'لـ ' : 'For ') + '“' + name + '”' : ''
+      if (signature.value !== input.value) signature.value = input.value
+      for (const [a, original] of chats) {
+        const message = !name ? original : arabic
+          ? original.replace('أهلاً يا خيري،', () => 'أهلاً يا خيري، أنا صاحب "' + name + '"،')
+          : original.replace('Hi Khairy,', () => 'Hi Khairy, I run "' + name + '".')
+        a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(message.toWellFormed?.() ?? message)
+      }
+      ghost()
+    }
+    try { input.value = (sessionStorage.getItem('shop') || '').slice(0,32) } catch {}
+    personalize()
+    for (const field of [input, signature]) field.addEventListener('input', () => {
+      if (field === signature) input.value = signature.value
+      personalize()
+      try { sessionStorage.setItem('shop',input.value) } catch {}
+      if (!reduced.matches) field.animate({transform:['rotate(-1deg)','none']},140)
+    })
+    input.addEventListener('focus',ghost)
+    input.addEventListener('blur',ghost)
+    reduced.addEventListener('change',ghost)
+
+    for (const card of document.querySelectorAll('.demo')) {
+      const phone = card.querySelector('.phone')
+      phone.onclick = () => phone.setAttribute('aria-pressed',phone.getAttribute('aria-pressed') !== 'true')
+      card.querySelector('.open').onclick = () => {
+        viewer.querySelector('div').replaceChildren(card.querySelector('template').content.cloneNode(true))
+        viewer.showModal()
+        viewer.scrollTop = 0
+      }
+    }
+    viewer.onclick = event => {
+      if (event.target === viewer) viewer.close()
+    }
+    if ('IntersectionObserver' in window) {
+      const quick = document.querySelector('.quick')
+      const visible = new Set()
+      const controls = new Set()
+      const mobile = matchMedia('(max-width:699px)')
+      function updateQuick() {
+        if (!mobile.matches) return
+        // Check the resting position even while the shortcut is translated away.
+        const left = quick.getBoundingClientRect().left
+        const right = left + quick.offsetWidth
+        const bottom = innerHeight - parseFloat(getComputedStyle(quick).bottom)
+        const top = bottom - quick.offsetHeight
+        let blocked = visible.size > 0
+        if (!blocked) for (const control of controls) {
+          const rect = control.getBoundingClientRect()
+          if (rect.bottom >= top && rect.top <= bottom && rect.right >= left && rect.left <= right) {
+            blocked = true
+            break
+          }
+        }
+        quick.classList.toggle('available', !blocked)
+      }
+      document.addEventListener('scroll', updateQuick, {capture:true, passive:true})
+      window.addEventListener('resize', updateQuick)
+      document.addEventListener('animationend', updateQuick)
+      document.addEventListener('transitionend', updateQuick)
+      const buttons = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+          // ponytail: the whole hero counts as a WhatsApp button, it has its own CTA and the shop-name input
+          const group = target.matches('.wa, .hero') ? visible : controls
+          if (isIntersecting) group.add(target)
+          else group.delete(target)
+        }
+        updateQuick()
+      })
+      document.querySelectorAll('.hero, main a, main button, footer a').forEach(el => buttons.observe(el))
+      root.classList.add('js')
+      const slaps = [...document.querySelectorAll('.slap,h1,h2,.corner')]
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) {
+          entry.target.classList.add('landed')
+          observer.unobserve(entry.target)
+        }
+      }, { rootMargin: '250px 0px' })
+      for (const el of slaps) {
+        if (el.getBoundingClientRect().top <= innerHeight) el.classList.add('landed')
+        else observer.observe(el)
+      }
+      setTimeout(() => {
+        for (const el of slaps) {
+          if (!el.classList.contains('landed')) {
+            el.classList.add('landed')
+            observer.unobserve(el)
+          }
+        }
+      }, 1500)
+    }
+
+    const lid = document.querySelector('.lid')
+    let topLayer = 10
+    for (const app of lid.children) {
+      let drag
+      app.onpointerdown = e => {
+        if (!fine.matches || e.button || e.target.closest('a') || getComputedStyle(lid).display !== 'grid') return
+        app.setPointerCapture(e.pointerId)
+        app.style.zIndex = ++topLayer
+        drag = { x:e.clientX, y:e.clientY, start: app.style.translate }
+      }
+      app.onpointermove = e => {
+        if (!drag) return
+        const [x,y] = drag.start ? drag.start.split(' ').map(parseFloat) : [0,0]
+        app.style.translate = (x + e.clientX - drag.x) + 'px ' + (y + e.clientY - drag.y) + 'px'
+        drag.end = app.style.translate
+      }
+      app.onlostpointercapture = () => {
+        if (!drag) return
+        const box = app.getBoundingClientRect(), bounds = lid.getBoundingClientRect()
+        if (box.left < bounds.left || box.right > bounds.right || box.top < bounds.top || box.bottom > bounds.bottom) {
+          app.style.translate = drag.start
+          if (!reduced.matches) app.animate([{translate:drag.end},{translate:drag.start || '0px 0px'}],{duration:220,easing:'cubic-bezier(.2,.9,.3,1)'})
+        }
+        drag = null
+      }
+    }
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch' || reduced.matches || document.body.classList.contains('drawing')) return
+      const ring = document.createElement('div')
+      ring.className = 'tap'
+      ring.style.left = e.clientX + 'px'
+      ring.style.top = e.clientY + 'px'
+      ;(viewer.open ? viewer : document.body).append(ring)
+      ring.animate({transform:['scale(.25)','scale(2)'],opacity:[1,0]},300).onfinish = () => ring.remove()
+    })
+  </script>
+  <Street />
+  <Doodle ar={ar} />
+</body>
+</html>

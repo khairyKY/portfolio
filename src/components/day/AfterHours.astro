@@ -1,0 +1,43 @@
+---
+import { moments } from '../../data/day'
+const {ar} = Astro.props
+const notes = [
+  'عملت سكون عشان أشوف قراءة السكر واتجاهها وجرعات النهارده في شاشة واحدة.',
+  'بنظّم يومي عليه من سبتمبر. المواعيد والمهام ومؤقّت التركيز شغّالين حتى من غير نت.',
+  'بدوس على زرار وأتكلم، وكلامي بيتكتب في أي برنامج من غير ما صوتي يخرج من جهازي.',
+  'كان نفسي أفهم تروس الساعة، فركّبت ساعة تلاتية الأبعاد قطعة قطعة في المتصفح.',
+]
+---
+<section id="after" class="wrap">
+  <h2 class="h2">{ar?'بعد الشغل':'After hours'}</h2>
+  <p class="lead">{ar?'بعمل إيه لنفسي بالليل':'What I build for myself at night'}</p>
+  <div class="pile" data-reveal>
+    {moments.filter(p=>p.id!=='shaheen').map((p,i)=>(
+      <div class="polaroid" style={{'--r':[-5,3,-2,5][i]+'deg'}} data-drag>
+        <button class="card" type="button" aria-pressed="false" aria-describedby={'note-'+i} data-flip>
+          <span class="face front">
+            <img src={p.img} alt="" width="320" height="320" loading="lazy"/>
+            <span lang="en">{p.name}</span>
+          </span>
+          <span class="face back" aria-hidden="true"><span id={'note-'+i}>{ar?notes[i]:p.built}</span></span>
+        </button>
+      </div>
+    ))}
+  </div>
+  <p class="hand">{ar?'اضغط على الصورة عشان تقلبها':'Tap to flip, drag to rearrange'}</p>
+</section>
+<style>
+  .pile {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-block:48px;isolation:isolate}
+  .polaroid {position:relative;min-width:0;user-select:none;cursor:grab;z-index:var(--z,1);transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r))}
+  .dragging {cursor:grabbing}
+  .hand {font-size:24px}
+  .card {display:grid;width:100%;perspective:900px;cursor:inherit;border:none;padding:0;background:none}
+  .face {grid-area:1/1;display:grid;align-content:center;padding:12px;gap:12px;background:var(--paper);color:var(--paper-ink);border-radius:4px;backface-visibility:hidden;box-shadow:0 16px 32px #0005;transition:transform .6s var(--ease);font:600 22px/1.2 var(--hand)}
+  img {width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none}
+  .back {transform:rotateY(180deg);font:500 clamp(17px,1.75vw,24px)/1.2 var(--hand);background-image:repeating-linear-gradient(transparent 0 27px,#17161c20 27px 28px)}
+  .back:lang(ar) {line-height:1.65}
+  [aria-pressed=true] .front {transform:rotateY(-180deg)}
+  [aria-pressed=true] .back {transform:rotateY(0)}
+  @media(max-width:960px){.pile{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:540px){.pile{grid-template-columns:min(82%,280px);justify-content:center}.back{font-size:20px}}
+</style>

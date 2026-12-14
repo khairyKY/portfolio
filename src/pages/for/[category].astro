@@ -1,0 +1,9 @@
+---
+import Portfolio from '../../layouts/Portfolio.astro'
+import { demos } from '../../data/freelance'
+
+export function getStaticPaths() {
+  return demos.map(({ category }) => ({ params: { category } }))
+}
+---
+<Portfolio lang="ar" category={Astro.params.category} />
