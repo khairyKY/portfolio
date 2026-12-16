@@ -45,6 +45,16 @@ export const moments: Moment[] = [
     links: [{ label: 'Visit the store', href: 'https://shaheentire.com', external: true }, { label: 'Case study', href: '/project/shaheen-ecommerce' }],
     layout: 'pair',
   },
+  {
+    // Private repo (github.com/mhmmddahmd/icon-automotive-demo): Kai built a big part of it with a friend; no public link.
+    id: 'icon-automotive', time: '21:00', moment: 'looking at cars', name: 'ICON Automotive',
+    annoyance: 'A luxury car showroom in Smouha, Alexandria had nowhere online that showed its cars the way the showroom does.',
+    built: 'A concept site, built with a friend: a full-screen showroom you browse car by car, a sold collection and WhatsApp enquiries.',
+    tech: ['React', 'Vite', 'Tailwind', 'Motion'],
+    img: '/images/day/icon-automotive.jpg', alt: 'ICON Automotive concept site: a dark full-screen showroom hero with a grey Audi Q8 and its specs',
+    links: [],
+    layout: 'night',
+  },
 ];
 
 export const sideQuests = [

@@ -548,7 +548,7 @@ footer::before { top:12%; left:64%; rotate:23deg }
   .lid .app:nth-child(4) { margin-top:16px }
 }
 @media (min-width:1100px) {
-  .lid { grid-template-columns:repeat(3,minmax(0,1fr)); padding-inline:6% }
+  .lid { grid-template-columns:repeat(4,minmax(0,1fr)); padding-inline:6% }
 }
 @media (max-width:699px) {
   .skid { top:28px }
