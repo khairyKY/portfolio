@@ -35,7 +35,7 @@ body::before,body::after {
 }
 body::before {
   opacity:.35;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 24V0H24' stroke='%23D9D6CD' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 24V0H24' stroke='%23CBC7BB' stroke-width='2' fill='none'/%3E%3C/svg%3E");
 }
 body::after {
   opacity:.07;
@@ -108,6 +108,12 @@ nav .tape { border:2px solid var(--ink); transform:rotate(-1.5deg) }
 nav a:nth-child(even) { transform:rotate(1.5deg) }
 nav a:hover { background:var(--white); color:var(--ink) }
 nav a[aria-current] { background:var(--red); color:var(--white) }
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto }
+  nav a.tape { transform-origin:50% 0; transition:transform 90ms ease-out }
+  nav a.tape:active { transform:perspective(400px) rotateX(24deg) rotate(-1.5deg) }
+  nav a.tape:nth-child(even):active { transform:perspective(400px) rotateX(24deg) rotate(1.5deg) }
+}
 .row { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin-inline:-5vw; padding:44px 5vw; scroll-padding-inline:5vw; gap:6vw; scrollbar-color:var(--ink) var(--shade) }
 .sticker { position:relative; flex:0 0 78vw; scroll-snap-align:start; border:8px solid var(--white); border-radius:12px; background:var(--white); box-shadow:var(--shadow); min-width:0 }
 .demo { align-self:center; transition:transform 220ms }
@@ -244,10 +250,25 @@ dialog .visit { background:var(--ink) }
 .js .slap.landed { animation:slap 320ms cubic-bezier(.2,.9,.3,1) var(--delay,0ms) backwards }
 .js .tag.landed { position:relative }
 @media (prefers-reduced-motion:no-preference) {
+  .js .demo[aria-current="true"].slap.landed {
+    transform-origin:50% 0;
+    animation:taped 650ms ease-out backwards;
+  }
+  @keyframes taped {
+    0% { opacity:0; transform:perspective(900px) translateY(-60px) rotateX(-70deg) rotate(var(--r,0deg)) }
+    45% { opacity:1; transform:perspective(900px) translateY(0) rotateX(14deg) rotate(var(--r,0deg)) }
+    68% { transform:perspective(900px) translateY(0) rotateX(-6deg) rotate(var(--r,0deg)) }
+    84% { transform:perspective(900px) translateY(0) rotateX(2deg) rotate(var(--r,0deg)) }
+    100% { transform:perspective(900px) translateY(0) rotateX(0deg) rotate(var(--r,0deg)) }
+  }
+  .js .demo[aria-current="true"] ~ .demo.slap.landed {
+    --landing-delay:calc(var(--delay,0ms) + 200ms);
+    animation-delay:var(--landing-delay);
+  }
   .js :is(.sticker,.tag).landed { box-shadow:none }
   .js :is(.app,.tag).landed::before,.js .demo.landed .open::before {
     content:''; position:absolute; inset:0; border-radius:12px; pointer-events:none;
-    box-shadow:3px 5px var(--shade); animation:fade 120ms calc(var(--delay,0ms) + 280ms) backwards;
+    box-shadow:3px 5px var(--shade); animation:fade 120ms calc(var(--landing-delay,var(--delay,0ms)) + 280ms) backwards;
   }
   .js .demo.landed .open::before,.js .app.landed::before { inset:-8px }
   .js .tag.landed::before { inset:-4px }
@@ -267,6 +288,11 @@ dialog .visit { background:var(--ink) }
 @keyframes fade { from { opacity:0 } }
 @media (prefers-reduced-motion:reduce) {
   .js .slap.landed { animation:fade 200ms }
+  .js .demo[aria-current="true"].slap.landed { animation:fade 200ms,settle-shadow 450ms ease-out }
+  @keyframes settle-shadow {
+    from { box-shadow:0 3px 0 var(--shade),0 22px 30px rgb(20 20 20 / .24) }
+    to { box-shadow:var(--shadow) }
+  }
   .js h2 path,.js h2 ins,.js h1 .strike::after { animation:none !important; opacity:1 !important; stroke-dashoffset:0 !important }
   .demo,.phone,.demo::before,.demo::after,.wa,.sheet li a,.sheet bdi::after { transition:none }
 }
@@ -295,10 +321,14 @@ section,footer { position:relative }
 .comic:lang(ar) { font:700 16px/1.55 'Alexandria Variable',sans-serif }
 .hero { row-gap:20px }
 .employer { display:grid; place-items:center; transform:rotate(-7deg); color:#E00800 }
-.employer :is(svg,img) { display:block; width:64px; height:44px; object-fit:contain; background:var(--white); border-radius:8px; padding:3px; box-shadow:var(--shadow) }
-.employer img { height:40px; padding:0 }
+.employer :is(svg,img,b) { display:block; width:90px; height:62px; object-fit:contain; background:var(--white); border-radius:8px; padding:3px; box-shadow:var(--shadow) }
+.employer img { padding:0 }
 .employer:has(b) { transform:rotate(-4deg) }
-.employer b { padding:4px 10px; border:2px solid var(--red); outline:2px solid var(--red); outline-offset:2px; border-radius:2px; color:var(--red); font:700 18px 'Space Mono',monospace; opacity:.92 }
+.employer b { display:grid; place-items:center; border:2px solid var(--red); outline:2px solid var(--red); outline-offset:-6px; border-radius:2px; color:var(--red); font:700 25px 'Space Mono',monospace; opacity:.92 }
+@media (min-width:700px) {
+  .employer :is(svg,img,b) { width:112px; height:77px }
+  .employer b { font-size:32px }
+}
 .drawer article { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 8px; align-items:center }
 .drawer p { grid-column:1/-1 }
 .drawer .tape { display:grid; gap:4px; justify-self:start; min-width:0; overflow-wrap:anywhere }
@@ -518,7 +548,7 @@ footer::before { top:12%; left:64%; rotate:23deg }
   .lid .app:nth-child(4) { margin-top:16px }
 }
 @media (min-width:1100px) {
-  .lid { grid-template-columns:repeat(4,minmax(0,1fr)); padding-inline:6% }
+  .lid { grid-template-columns:repeat(3,minmax(0,1fr)); padding-inline:6% }
 }
 @media (max-width:699px) {
   .skid { top:28px }
@@ -526,9 +556,14 @@ footer::before { top:12%; left:64%; rotate:23deg }
 .pin .swing { transition:filter 120ms }
 .scatter .grabbing { cursor:grabbing; z-index:50 }
 .scatter .grabbing .swing { animation:none; filter:drop-shadow(0 14px 16px rgba(0,0,0,.28)) }
-@media (prefers-reduced-motion:no-preference) {
-  .app:hover .tail { transform-box:fill-box; transform-origin:bottom left; animation:swish .8s ease-in-out infinite alternate }
-  @keyframes swish { to { rotate:28deg } }
+.nap { overflow:visible }
+.nap .tail { transform-box:fill-box; transform-origin:bottom left; animation:swish 1.6s ease-in-out infinite alternate }
+@keyframes swish {
+  0%,15% { rotate:0deg }
+  85%,100% { rotate:var(--swish,28deg) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .nap .tail { --swish:10deg; animation-duration:4s }
 }
 @media (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .scatter .pin:not(.grabbing) .swing { transition:translate 140ms,rotate 140ms,filter 120ms }

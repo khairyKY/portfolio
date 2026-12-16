@@ -90,7 +90,7 @@ function renderer() {
       }
       gl.uniform2f(u.viewport,w,h)
       gl.uniform2f(u.center,x,y)
-      gl.uniform1f(u.peel,.72*lift)
+      gl.uniform1f(u.peel,.8*lift)
       gl.uniform1f(u.lift,lift)
       gl.uniform1f(u.settle,.02*Math.sin(Math.PI*release))
       gl.uniform1f(u.sheen,-.3+lift*(1.1+tilt/40))
@@ -102,14 +102,17 @@ function renderer() {
 }
 
 let shared, active
+const flaps = new Map()
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const clamp = v => Math.max(-18,Math.min(18,v))
+const clamp = v => Math.max(-26,Math.min(26,v))
 const ease = t => 1 - (1-Math.min(1,Math.max(t,0)))**3
+const tiltAt = (x,y,lift) => 'rotateX('+x*lift+'deg) rotateY('+y*lift+'deg)'
 
 export function grab(pin,event) {
   active?.cancel()
   const img = pin.querySelector('img')
   const swing = img.parentElement
+  flaps.get(swing)?.cancel()
   pin.classList.add('grabbing')
   const rect = pin.getBoundingClientRect()
   let surface, cancelled = false
@@ -139,12 +142,17 @@ export function grab(pin,event) {
   }
   function render(now) {
     const release = end == null ? 0 : ease((now-end)/260)
-    if (!pin.isConnected || release >= 1 || pin.classList.contains('peeled')) return cancel()
-    if (reduced.matches) {
-      restore()
-      swing.style.transform = ''
-      if (end != null) cancel()
-      return
+    if (!pin.isConnected || reduced.matches || pin.classList.contains('peeled')) return cancel()
+    if (release >= 1) {
+      const flap = swing.animate([10,-6,3,0].map(angle => ({
+        transformOrigin: 'top center',
+        transform: 'perspective(600px) rotateX('+angle+'deg)'
+      })), {duration:520, easing:'ease-out'})
+      flaps.set(swing,flap)
+      flap.onfinish = flap.oncancel = () => {
+        if (flaps.get(swing) === flap) flaps.delete(swing)
+      }
+      return cancel()
     }
     if (end == null) height = ease((now-start)/180)
     const lift = height*(1-release)
@@ -154,7 +162,7 @@ export function grab(pin,event) {
     ry += (vx-ry)*smoothing
     vx *= 1-smoothing
     vy *= 1-smoothing
-    const tilt = 'rotateX('+rx*lift+'deg) rotateY('+ry*lift+'deg)'
+    const tilt = tiltAt(rx,ry,lift)
     if (surface) {
       const b = pin.getBoundingClientRect()
       const x = b.left+b.width/2, y = b.top+b.height/2
@@ -174,10 +182,13 @@ export function grab(pin,event) {
   active = {
     cancel,
     move(e) {
+      if (cancelled || end != null) return
       const dt = Math.max(4,e.timeStamp-previous.timeStamp)
       vx = clamp((e.clientX-previous.clientX)*18/dt)
       vy = clamp((e.clientY-previous.clientY)*18/dt)
       previous = e
+      // Reduced motion follows the hand directly, without an idle frame loop.
+      if (reduced.matches) swing.style.transform = 'perspective(600px) '+tiltAt(-vy,vx,.5)+' scale(1.02)'
     },
     release() {
       if (cancelled) return
@@ -188,4 +199,7 @@ export function grab(pin,event) {
   }
   return active
 }
-reduced.addEventListener('change',()=>active?.cancel())
+reduced.addEventListener('change',()=>{
+  active?.cancel()
+  for (const flap of flaps.values()) flap.cancel()
+})

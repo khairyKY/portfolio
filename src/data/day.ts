@@ -45,15 +45,6 @@ export const moments: Moment[] = [
     links: [{ label: 'Visit the store', href: 'https://shaheentire.com', external: true }, { label: 'Case study', href: '/project/shaheen-ecommerce' }],
     layout: 'pair',
   },
-  {
-    id: 'timepiece', time: '23:40', moment: 'getting obsessed with gears', name: 'Timepiece',
-    annoyance: 'I wanted to know how a skeleton watch actually moves, gear by gear.',
-    built: 'A real-time 3D watch in the browser, rebuilt part by part in three.js. It keeps your time under your own sky.',
-    tech: ['three.js', 'WebGL', 'Vite'],
-    img: '/images/day/timepiece.jpg', alt: 'Timepiece site: a rose-gold skeleton watch with a blue openworked dial, rendered in 3D',
-    links: [{ label: 'Open it', href: 'https://timepiece-alpha.vercel.app', external: true }, { label: 'GitHub', href: 'https://github.com/khairyKY/timepiece', external: true }],
-    layout: 'night',
-  },
 ];
 
 export const sideQuests = [
