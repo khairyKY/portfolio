@@ -540,3 +540,16 @@ footer::before { top:12%; left:64%; rotate:23deg }
 /* Kai: the Shaheen label above the proof screenshot is the real logo, big */
 .proof > strong.brand { display:block; width:fit-content; margin:8px auto 24px }
 .proof > strong.brand img { display:block; width:clamp(180px,22vw,300px); height:auto }
+
+/* Paper movement: stuck-down stickers flutter like paper in a draft (hung ones already sway on their thread).
+   transform stacks on top of the rotate/translate the tilt and hover use, so they never fight. */
+.scatter .pin:not(.hung,.kai,.grabbing) .swing { animation:flutter var(--beat,6s) ease-in-out var(--phase,0s) infinite }
+@keyframes flutter {
+  0%,100% { transform:perspective(520px) rotateX(0) rotateY(0) }
+  30% { transform:perspective(520px) rotateX(7deg) rotateY(-5deg) skewX(.8deg) }
+  62% { transform:perspective(520px) rotateX(-3deg) rotateY(4deg) }
+}
+/* Animations off: nothing moves, the shadow breathes as if the paper lifts off the wall */
+@media (prefers-reduced-motion:reduce) {
+  @keyframes flutter { 40% { filter:drop-shadow(4px 9px 5px #14141430) } }
+}
