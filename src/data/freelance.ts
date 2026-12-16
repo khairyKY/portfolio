@@ -10,34 +10,34 @@ export const contact = {
 
 export const demos = [
   {
-    slug: 'cafe-hasira-coffee', category: 'cafe', accent: '#F4A640',
-    categoryAr: 'كافيه', categoryEn: 'Café', nameAr: 'حصيرة كوفي', nameEn: 'Hasira Coffee',
-    lineAr: 'منيو قهوة ومشروبات بالصور، الزبون يختار ويطلب على طول.',
-    lineEn: 'A specialty coffee menu that takes visitors from the roastery to the cup.',
-    benefitsAr: ['المنيو على الموبايل', 'طلب مباشر على واتساب', 'مكان كل فرع على الخريطة'],
-    benefitsEn: ['Browse the menu on mobile', 'Order on WhatsApp', 'Find a branch on the map'],
+    slug: 'cafe-el-kanaka', category: 'cafe', accent: '#C9462F', liveUrl: 'https://portfolio-cafe-one.vercel.app',
+    categoryAr: 'كافيه', categoryEn: 'Café', nameAr: 'الكنكة', nameEn: 'El Kanaka',
+    lineAr: 'قهوة بلدي على الكنكة في شكل أفيش سينما قديم، وطلبك بيتقطع زي تذكرة.',
+    lineEn: 'A baladi coffeehouse dressed as an old cinema poster, where your order comes as a ticket.',
+    benefitsAr: ['المنيو على الموبايل', 'الطلب في تذكرة', 'الطلب يوصل على واتساب'],
+    benefitsEn: ['Browse the menu on mobile', 'Build your order as a ticket', 'Send it on WhatsApp'],
   },
   {
-    slug: 'sweets-zahret-el-qatayef', category: 'sweets', accent: '#7B1E2B',
-    categoryAr: 'حلواني', categoryEn: 'Sweets', nameAr: 'زهرة القطايف', nameEn: 'Zahret El Qatayef',
-    lineAr: 'صواني حلويات شرقية بالصور، من الكنافة للبقلاوة.',
-    lineEn: 'A photo menu of fresh trays of kunafa, baklava and other Egyptian sweets.',
-    benefitsAr: ['صور لكل صنف', 'اختيار أقرب فرع', 'الطلب يوصلك على واتساب'],
-    benefitsEn: ['See each sweet up close', 'Pick a nearby branch', 'Send the order on WhatsApp'],
+    slug: 'sweets-roba-kaman', category: 'sweets', accent: '#742BFF', liveUrl: 'https://portfolio-sweets.vercel.app',
+    categoryAr: 'حلواني', categoryEn: 'Sweets', nameAr: 'رُبع كمان', nameEn: 'Roba Kaman',
+    lineAr: 'حلواني بروح الستريت وير: تملا صينيتك حتة حتة وتبعتها على واتساب.',
+    lineEn: 'A sweets shop with streetwear energy: fill your tray piece by piece, then send it on WhatsApp.',
+    benefitsAr: ['صور لكل صنف', 'الصينية بتتملي قدامك', 'الطلب يوصلك على واتساب'],
+    benefitsEn: ['See each sweet up close', 'Watch your tray fill up', 'Send the order on WhatsApp'],
   },
   {
-    slug: 'restaurant-forn-w-fahm', category: 'restaurant', accent: '#B4381A',
+    slug: 'restaurant-forn-w-fahm', category: 'restaurant', accent: '#A8161B', liveUrl: 'https://portfolio-restaurant-two.vercel.app',
     categoryAr: 'مطعم', categoryEn: 'Restaurant', nameAr: 'فرن وفحم', nameEn: 'Forn w Fahm',
-    lineAr: 'منيو مشويات وحواوشي بيوضح للزبون التوصيل لحد فين.',
-    lineEn: 'A grill and hawawshi menu with a guide to delivery areas.',
+    lineAr: 'لوحة منيو حمرا، تقولها هتاكلوا كام واحد وهي تجهّزلكم السفرة كلها.',
+    lineEn: 'A red felt menu board: tell it how many of you are eating and it sets out the whole spread.',
     benefitsAr: ['أقسام المنيو واضحة ومرتبة', 'معرفة مناطق التوصيل', 'طلب الوجبة على واتساب'],
     benefitsEn: ['Browse dishes by section', 'Check delivery coverage', 'Order a meal on WhatsApp'],
   },
   {
-    slug: 'gym-nabd-training-club', category: 'gym', accent: '#C6F432',
+    slug: 'gym-nabd-training-club', category: 'gym', accent: '#2340D9', liveUrl: 'https://portfolio-gym-beige.vercel.app',
     categoryAr: 'جيم', categoryEn: 'Gym', nameAr: 'نبض', nameEn: 'Nabd Training Club',
-    lineAr: 'صور للجيم والأجهزة، وحجز أول حصة ببلاش.',
-    lineEn: 'A look inside the gym with booking for a free first session.',
+    lineAr: 'جيم الحي في المعادي، وأول حصة ببلاش مستنياك جوّه لوكرك.',
+    lineEn: 'A neighbourhood gym in Maadi; your free first class waits inside your locker.',
     benefitsAr: ['مقارنة الاشتراكات', 'جدول الحصص', 'حجز حصة تجريبية'],
     benefitsEn: ['Compare memberships', 'Check class times', 'Book a trial session'],
   },
@@ -66,11 +66,11 @@ export const demos = [
     benefitsEn: ['Explore services', 'Specify the property type', 'Request a site visit'],
   },
 ].map(d => ({
+  liveUrl: null as string | null, // ponytail: venue, store and b2b get a link once they're rebuilt
   ...d,
   phone: `/demos/${d.slug}/phone.webp`,
   desktop: `/demos/${d.slug}/desktop.webp`,
   og: `/demos/${d.slug}/og.jpg`,
-  liveUrl: null as string | null, // TODO: set when the demo is deployed.
 }))
 
 export const projects = [

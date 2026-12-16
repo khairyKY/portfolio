@@ -174,7 +174,8 @@ html:has(dialog[open]) { overflow:hidden }
 dialog form { position:sticky; top:0; height:0; text-align:end }
 dialog button { background:var(--ink); color:var(--white); width:40px; height:40px; font-size:24px }
 .screens { display:grid; align-items:center; grid-template-columns:3fr 1fr; gap:12px; margin:16px 0 }
-dialog .wa { margin-top:16px }
+dialog .wa { margin:16px 6px 0 }
+dialog .visit { background:var(--ink) }
 
 @media (max-width:699px) {
   header { height:50px; justify-content:space-between; gap:6px }

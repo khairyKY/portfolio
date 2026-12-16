@@ -173,6 +173,7 @@ const external = { target: '_blank', rel: 'noopener' }
               </div>
               <p>{d.line}</p>
               <a class="wa" href={d.chat} {...external}><svg aria-hidden="true"><use href="#wa"/></svg>{chatLabel}</a>
+              {d.liveUrl && <a class="wa visit" href={d.liveUrl} {...external}>{t('افتح الموقع نفسه','Open the live site')}</a>}
             </template>
           </article>
         ))}
